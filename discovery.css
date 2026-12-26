@@ -113,3 +113,9 @@ body:has(.ds-book) :is(header,footer,.skip,#branchOptions){display:none}
 .bio-excerpts blockquote{margin:0 0 14px;padding:14px 18px;background:#fffdf7;border:1px solid var(--line);border-left:3px solid #b88b4a;border-radius:0 8px 8px 0}
 .bio-excerpts blockquote p{font:16px/1.6 var(--serif);color:#1d342a;margin:0 0 8px}
 .bio-excerpts blockquote footer{font-size:13px}
+.bio-excerpts .bio-count{font-weight:400;color:var(--muted);font-size:14px}
+.bio-more-excerpts{margin-top:10px}
+.bio-more-excerpts summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--leaf);padding:8px 0;list-style:none}
+.bio-more-excerpts summary::before{content:'▸ ';display:inline-block;transition:transform .15s}
+.bio-more-excerpts[open] summary::before{content:'▾ '}
+.bio-more-excerpts[open] summary{margin-bottom:8px}

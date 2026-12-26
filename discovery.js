@@ -456,8 +456,8 @@ function bioPhotos(p){
  }
  const direct=profilePhotos[id]||(portraits[id]?[portraits[id]]:[])
  for(const x of direct)add(x+'.jpg')
- const extra={nancy:['B49.jpg','B48.jpg'],mike:['B49.jpg','B48.jpg'],julb:['B49.jpg','B48.jpg','B105.jpg'],hettie:['B50.jpg','B48.jpg']}
- for(const x of (extra[id]||[]))add(x)
+ const extra={nancy:['B49.jpg','B48.jpg'],mike:['B49.jpg','B48.jpg'],julb:['B49.jpg','B48.jpg','B105.jpg'],hettie:['B50.jpg','B48.jpg'],ernie:[['ev:Witbank-HOD-1975-Jubilee.jpg','Witbank H.O.D. Golden Jubilee (March 1975) · E. Bernitz listed 4th from left in back row']]}
+ for(const x of (extra[id]||[]))Array.isArray(x)?add(x[0],x[1]):add(x)
  const m=window.memorialById?.[id]
  if(m?.photo)add(m.photo,m.site+' · '+m.date)
  for(const d of (window.docByPerson?.[id]||[]))if(d.sides?.[0]?.img)add(d.sides[0].img,d.title)
@@ -470,21 +470,55 @@ function bioBookExcerpts(p){
  const words=norm(p.name).split(' ').filter(w=>w.length>=3)
  if(!words.length)return ''
  const first=words[0], last=words.at(-1), out=[], seen=new Set()
+ const stopA=new Set(['born','died','see','likely','possible','probable','married','son','daughter','father','mother','husband','wife','brother','sister','family','index','cemetery','witbank','cape','listed','named','called','also','unknown','merchant','pianist','rabbi','doctor','lived','moved','later','earlier','first','second','third','buried','grave','stone','register','record','london','leeds','breda','berlin','munich','vienna','paris','liepaja','libau','hasenpoth','aizpute','vilna','johannesburg','pretoria','kimberley','kuruman','durban','parys','naumburg','kassel','frankfurt','darmstadt','amsterdam','compare','check','same','both','two','three'])
+ const als=[]
+ for(const m of (p.name||'').matchAll(/\(([^)]+)\)/g)){const a=norm(m[1]);if(a.length>=3&&!stopA.has(a)&&a!==first)als.push(a)}
+ const nm=(p.note||'').trim().match(/^([A-Z][a-z]{1,12})\.(?:\s|$)/)
+ if(nm){const a=norm(nm[1]);if(a.length>=2&&!stopA.has(a)&&a!==first)als.push(a)}
+ const cands=[]
  for(const ref of (p.refs||[])){
   const letter=ref[0], n=+ref.slice(1)
-  if(!'BACGR'.includes(letter)||!n)continue
+  if(!'BACGR'.includes(letter)||!n||n>=900)continue
   const code=letter+(letter==='G'&&n>=15?n+1:n)
-  const page=pg[code]
-  if(!page||!page.text||seen.has(code))continue
+  if(!seen.has(code)){seen.add(code);cands.push({code,letter,ref})}
+ }
+ for(const code of (ARCHIVE.bookPages?.[p.id]||[])){
+  const letter=code[0], n=+code.slice(1)
+  if(!'BACGR'.includes(letter)||!n||n>=900||seen.has(code))continue
   seen.add(code)
-  const paras=page.text.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>45)
-  const hit=paras.find(s=>{const t=norm(s);return t.includes(first)&&(words.length<2||t.includes(last)||t.includes(first+' '))})||paras.find(s=>norm(s).includes(first))
-  if(hit)out.push({code,book:books[letter]||letter,ref,text:hit.length>380?hit.slice(0,377)+'…':hit})
-  if(out.length>=3)break
+  const dispN=letter==='G'&&n>=16?n-1:n
+  cands.push({code,letter,ref:letter+dispN})
+ }
+ const hasTok=(t,tok)=>(' '+t+' ').includes(' '+tok+' ')
+ for(const {code,letter,ref} of cands){
+  const page=pg[code]
+  if(!page||!page.text)continue
+  const paras=page.text.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>40&&!/^(the\s+\w+.*family history|\d+)$/i.test(s))
+  if(!paras.length)continue
+  let best=-1, bestSc=0
+  for(let i=0;i<paras.length;i++){
+   const t=norm(paras[i])
+   let sc=0
+   if(words.length>=2&&t.includes(first+' '+last))sc=10
+   else if(als.some(a=>hasTok(t,a)))sc=8
+   else if(hasTok(t,first)&&(words.length<2||hasTok(t,last)))sc=7
+   else if(hasTok(t,first))sc=4
+   if(sc>bestSc){bestSc=sc;best=i}
+  }
+  if(best<0)continue
+  let txt=paras[best]
+  if(txt.length<220&&best+1<paras.length&&paras[best+1].length>40){
+   const nxt=paras[best+1], nt=norm(nxt)
+   if(hasTok(nt,first)||als.some(a=>hasTok(nt,a))||txt.length<120)txt+=' '+nxt
+  }
+  out.push({code,book:books[letter]||letter,ref,text:txt.length>540?txt.slice(0,537)+'…':txt})
  }
  if(!out.length)return ''
- return '<section class="bio-excerpts"><h3>From Charles’s Books</h3>'+
-  out.map(x=>'<blockquote><p>“'+esc(x.text)+'”</p><footer>'+href('read/'+x.code,esc(x.book+' · '+x.ref)+' — read full page ↗','link')+'</footer></blockquote>').join('')+
+ const card=x=>'<blockquote><p>“'+esc(x.text)+'”</p><footer>'+href('read/'+x.code,esc(x.book+' · '+x.ref)+' — read full page ↗','link')+'</footer></blockquote>'
+ const head=out.slice(0,3).map(card).join('')
+ const rest=out.slice(3)
+ return '<section class="bio-excerpts"><h3>From Charles’s Books <span class="bio-count">('+out.length+' '+(out.length===1?'page':'pages')+')</span></h3>'+head+
+  (rest.length?'<details class="bio-more-excerpts"><summary>Read '+rest.length+' more '+(rest.length===1?'passage':'passages')+' from Charles’s books</summary>'+rest.map(card).join('')+'</details>':'')+
   '</section>'
 }
 function bioContextStrips(id){

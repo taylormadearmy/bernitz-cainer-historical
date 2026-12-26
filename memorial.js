@@ -187,7 +187,7 @@ window.holocaustMemorial=(()=>{
   const sites=new Set(visible.map(x=>x.group)).size
   setTimeout(bind,0)
 
-  const scopeNotice=total===0?`<div class="mem-scope-note"><p>You are currently viewing the <strong>${esc(family)}</strong> branch filter. The ${ROSTER.length} documented relatives lost in the Holocaust currently appear in the Bernitz, Goldschmidt, Meyberg, and Dutch Cohen extended networks.</p><a class="btn" href="${esc(familyURL('both','#memorial'))}">View all ${ROSTER.length} in Both families</a></div>`:''
+  const scopeNotice=total===0?`<div class="mem-scope-note"><p>You are currently viewing the <strong>${esc(family)}</strong> branch filter. No Cainer-side relatives are currently documented as Holocaust victims (targeted Yad Vashem searches across Botoșani, Virbalis, Vištytis, and Vilkaviškis are logged in ${href('research/Cainer','Cainer research notes')}; unlinked namesakes are kept off this wall). WWII military casualties on the Cainer side are documented on ${href('bio/maurkam','L/Cpl Maurice Kaminsky, MM')} (Italy, 1944) and provisional relative ${href('bio/samgil','Gnr Samuel Gilbert')} (Germany, 1945). The ${ROSTER.length} documented relatives lost in the Holocaust currently appear in the Bernitz, Goldschmidt, Meyberg, and Dutch Cohen extended networks.</p><a class="btn" href="${esc(familyURL('both','#memorial'))}">View all ${ROSTER.length} in Both families</a></div>`:''
 
   return `<div class="mem-root">
    <section class="mem-hero" aria-label="Holocaust Memorial">
