@@ -62,6 +62,25 @@
 .rf-chain .rf-card+.rf-card,.rf-branch .rf-card+.rf-card{margin-top:26px}
 .rf-branch .rf-card:not(:first-child):before,.rf-chain .rf-card:not(:first-child):before{top:-27px}
 .rf-chain .rf-card:last-child,.rf-branch .rf-card:last-child{border-color:#9baea0;background:#eff5ec}
+.rf-partners{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;max-width:740px;margin:auto}
+.rf-partners .rf-card{flex:1 1 240px;max-width:320px;border-color:#9baea0;background:#eff5ec}
+.rf-link-badge,.rf-mate-link,.rf-step{display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;letter-spacing:.02em;padding:4px 10px;border-radius:99px;background:#efe6d5;color:#6c4b1e;border:1px solid #dacaad}
+.rf-mate{margin-top:26px;padding:10px;border:1.5px dashed #b9a47b;border-radius:14px;background:#f9f5eb;position:relative}
+.rf-mate:before{content:"";position:absolute;height:26px;border-left:1.5px solid var(--rf-rule);left:50%;top:-27px}
+.rf-mate .rf-card{margin-top:0!important}
+.rf-mate .rf-card:before{display:none!important}
+.rf-mate .rf-card:first-child{border-color:var(--line);background:#fffef9}
+.rf-mate .rf-card:last-child{border-color:#9baea0;background:#eff5ec}
+.rf-mate-link{display:flex;width:fit-content;margin:8px auto}
+.rf-zigzag{display:flex;flex-direction:column;align-items:center}
+.rf-zigzag .rf-node,.rf-zigzag .rf-peak{width:100%}
+.rf-zigzag .rf-card{margin-top:0!important}
+.rf-zigzag .rf-card:before{display:none!important}
+.rf-zigzag .rf-peak{padding:8px;background:#ebe1cc;border:1px solid #dacaad;border-radius:14px}
+.rf-zigzag .rf-node:last-child .rf-card{border-color:#9baea0;background:#eff5ec}
+.rf-step{margin:8px 0}
+.rf-step-down{background:#e7f0e6;color:#244b38;border-color:#b8cdb8}
+.rf-step-partner{background:#f5e8dc;color:#7a3e22;border-color:#d9bca3}
 .rf-caption{font-size:14px;color:var(--muted);max-width:690px;margin:18px auto;text-align:center}
 .rf aside{border-top:1px solid var(--line);margin-top:30px;padding-top:22px}
 .rf aside .link{margin-top:12px}

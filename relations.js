@@ -36,10 +36,45 @@
   return ids
  }
  function pathDiagram(path){
-  return '<div class="rf-chain">'+path.map((id,i)=>{
-   if(!i)return card(id,'Start')
-   const prev=path[i-1], role=P[prev].parents.includes(id)?'parent':P[prev].children.includes(id)?'child':'partner'
-   return card(id,role+' of '+name(prev))
+  if(path.length<2)return '<div class="rf-chain">'+path.map(id=>card(id)).join('')+'</div>'
+  const edge=(u,v)=>P[u].parents.includes(v)?'up':P[u].children.includes(v)?'down':'partner'
+  const roles=path.slice(1).map((v,i)=>edge(path[i],v))
+  // Case 1: Direct partners — show side by side
+  if(path.length===2&&roles[0]==='partner'){
+   return '<div class="rf-partners">'+card(path[0],'First person')+'<span class="rf-link-badge" aria-hidden="true">↔ Partners</span>'+card(path[1],'Second person')+'</div>'
+  }
+  // Case 2: Single shared-ancestor peak (with optional partner at start and/or end)
+  let s=0, e=path.length-1
+  const leadPartner=roles[0]==='partner'?(s=1,path[0]):null
+  const tailPartner=e>s&&roles[e-1]==='partner'?(e--,path[path.length-1]):null
+  const mid=path.slice(s,e+1), midRoles=roles.slice(s,e)
+  const firstDown=midRoles.indexOf('down')
+  const isSinglePeak=midRoles.length>=2&&firstDown>0&&
+   midRoles.slice(0,firstDown).every(r=>r==='up')&&
+   midRoles.slice(firstDown).every(r=>r==='down')
+  if(isSinglePeak){
+   const peak=mid[firstDown]
+   const leftChain=mid.slice(0,firstDown).reverse()
+   const rightChain=mid.slice(firstDown+1)
+   const renderEnd=(id,partner,isFirst)=>{
+    const baseLabel=partner?'':(isFirst?'First person':'Second person')
+    if(!partner)return card(id,baseLabel)
+    return '<div class="rf-mate">'+card(id,'')+'<div class="rf-mate-link">↔ Partner</div>'+card(partner,isFirst?'First person':'Second person')+'</div>'
+   }
+   const renderCol=(chain,partner,isFirst)=>'<div class="rf-branch">'+chain.map((id,i)=>
+    i===chain.length-1?renderEnd(id,partner,isFirst):card(id,'')
+   ).join('')+'</div>'
+   return '<div class="rf-root">'+small('Shared ancestor')+card(peak)+'</div>'+
+    '<div class="rf-lines">'+renderCol(leftChain,leadPartner,true)+renderCol(rightChain,tailPartner,false)+'</div>'
+  }
+  // Case 3: Multi-marriage or general zigzag path — directional connectors + peak highlights
+  return '<div class="rf-chain rf-zigzag">'+path.map((id,i)=>{
+   const prevRole=i?roles[i-1]:null, nextRole=i<roles.length?roles[i]:null
+   const isPeak=prevRole==='up'&&nextRole==='down'
+   const lbl=!i?'First person':i===path.length-1?'Second person':isPeak?'Shared ancestor':''
+   const conn=!i?'':'<div class="rf-step rf-step-'+prevRole+'" aria-hidden="true">'+
+    (prevRole==='up'?'↑ parent':prevRole==='down'?'↓ child':'↔ partner')+'</div>'
+   return conn+'<div class="'+(isPeak?'rf-peak':'rf-node')+'">'+card(id,lbl)+'</div>'
   }).join('')+'</div>'
  }
  function researchBranch(root,tree,other){
@@ -186,7 +221,7 @@
    const roles=path.slice(1).map((k,i)=>P[path[i]].parents.includes(k)?'parent':P[path[i]].children.includes(k)?'child':'partner')
    const partners=roles.filter(v=>v==='partner').length
    const title=path.length===2?'Partners':partners?'Connected through '+(partners===1?'a partnership':'partnerships'):'Connected through family'
-   const detail=path.length===2?name(a)+' and '+name(b)+' are recorded as partners.':'Follow the shortest recorded path from '+name(a)+' to '+name(b)+'. Each label relates to the person immediately above.'
+   const detail=path.length===2?name(a)+' and '+name(b)+' are recorded as partners.':'Follow the shortest recorded connection between '+name(a)+' and '+name(b)+'.'
    options.unshift({title,detail,ids:path,html:pathDiagram(path)})
   }
   return options
