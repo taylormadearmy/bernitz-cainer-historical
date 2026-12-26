@@ -47,7 +47,7 @@ function personTools(id){
  const compare=id===target?(family==='cainer'?(id==='lee'?'geoffc':'lee'):id==='sydney'?'charles':'sydney'):target
  const dated=P[id].birth||P[id].death||events.some(e=>list(e[5]).includes(id))
  const researchLink=profileResearch(id)
- return '<div class="chips profileTools">'+visitorLine(id)+href('bio/'+id,'Biography','chip')+'<button class="chip" data-reader="'+id+'">Set as my starting person</button>'+researchLink+href('relations/'+id+'/'+compare,'Compare with '+esc(P[compare].name)+' ↗','chip compareNow')+
+ return '<div class="chips profileTools">'+visitorLine(id)+href('bio/'+id,'Reading view','chip')+'<button class="chip" data-reader="'+id+'">Set as my starting person</button>'+researchLink+href('relations/'+id+'/'+compare,'Compare with '+esc(P[compare].name)+' ↗','chip compareNow')+
  (dated?href('timeline/person:'+id,'Life timeline','chip'):'')+saveControl(id)+href('people','Directory','chip')+'</div>'
 }
 function updateRelationLink(){

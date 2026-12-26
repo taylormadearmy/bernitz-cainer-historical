@@ -119,3 +119,4 @@ body:has(.ds-book) :is(header,footer,.skip,#branchOptions){display:none}
 .bio-more-excerpts summary::before{content:'▸ ';display:inline-block;transition:transform .15s}
 .bio-more-excerpts[open] summary::before{content:'▾ '}
 .bio-more-excerpts[open] summary{margin-bottom:8px}
+.tree-rich{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);max-width:920px}
