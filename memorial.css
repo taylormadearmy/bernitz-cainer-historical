@@ -1,0 +1,71 @@
+/* Holocaust Memorial section — quiet archival remembrance */
+.mem-hero{background:radial-gradient(ellipse at 20% 15%,#213f35,transparent 68%),#11241e;color:#f7f2e7;border-radius:12px;padding:clamp(28px,4vw,52px);position:relative;overflow:hidden;margin-bottom:28px;border:1px solid #2b4a3f}
+.mem-hero-grid{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.mem-kicker{display:flex;align-items:center;gap:12px;font-size:12px;font-weight:650;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:14px}
+.mem-hebrew{font-family:var(--serif);font-size:18px;letter-spacing:0;text-transform:none;color:#f3d9a4;font-weight:400}
+.mem-hero h1{color:#fffaf0;margin:0 0 16px;font-size:clamp(34px,4.2vw,60px);line-height:1.05}
+.mem-hero p{color:#d8e0d8;max-width:66ch;font-size:clamp(15px,1.2vw,18px);line-height:1.65;margin:0}
+.mem-candle{width:76px;height:108px;flex:none;opacity:.92}
+.mem-flame{transform-origin:38px 34px;animation:memFlicker 4.5s ease-in-out infinite}
+@keyframes memFlicker{0%,100%{transform:scale(1) rotate(0deg);opacity:.95}50%{transform:scale(1.04,.97) rotate(1.2deg);opacity:1}}
+@media(prefers-reduced-motion:reduce){.mem-flame{animation:none}}
+
+.mem-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px;padding-top:22px;border-top:1px solid #ffffff22}
+.mem-stat{background:#ffffff0c;border:1px solid #ffffff16;border-radius:8px;padding:14px 16px}
+.mem-stat strong{display:block;font:clamp(26px,2.5vw,36px)/1.1 var(--serif);color:var(--gold);font-weight:400}
+.mem-stat span{display:block;font-size:12px;letter-spacing:.4px;color:#cdd8d0;margin-top:4px}
+
+.mem-section-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin:34px 0 16px}
+.mem-section-head h2{font-size:clamp(24px,2.2vw,34px)}
+.mem-section-head p{margin:0;color:var(--muted);font-size:14px}
+
+.mem-artefacts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:34px}
+.mem-art{background:#fffdf7;border:1px solid var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.mem-art .label{color:#8c5e27}
+.mem-art h3{font-size:19px;margin:0}
+.mem-art p{font-size:14px;color:var(--muted);margin:0;flex:1}
+.mem-art-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.mem-art-links a,.mem-art-links button{font-size:13px;font-weight:600;color:var(--green);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b89458}
+.mem-art-links a:hover,.mem-art-links button:hover{color:#986325}
+
+.mem-controls{background:#f3efe3;border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:22px;display:flex;flex-direction:column;gap:14px}
+.mem-search-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.mem-search{flex:1 1 240px;padding:10px 14px;border:1px solid #cfc9b6;border-radius:8px;background:#fffdf8;font-size:15px}
+.mem-count{font-size:14px;color:var(--muted);font-weight:600;white-space:nowrap}
+.mem-chips{display:flex;gap:8px;flex-wrap:wrap}
+.mem-chip{padding:7px 13px;border-radius:999px;border:1px solid #cfc9b6;background:#fffdf8;font-size:13px;font-weight:550;color:#273e34;transition:background .15s,color .15s,border-color .15s}
+.mem-chip:hover{border-color:#986325;color:#986325}
+.mem-chip.active{background:var(--green);color:#fffaf0;border-color:var(--green)}
+
+.mem-wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mem-card{background:#fffdf7;border:1px solid var(--line);border-top:3px solid #2b4a3f;border-radius:9px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.mem-card.mem-child{border-top-color:#a67838}
+.mem-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.mem-card h3{font-size:21px;line-height:1.18;margin:0}
+.mem-card h3 a{color:#173127}
+.mem-card h3 a:hover{color:#986325}
+.mem-badge{font-size:11px;font-weight:650;letter-spacing:.7px;text-transform:uppercase;padding:4px 9px;border-radius:999px;background:#eae4d3;color:#243c32;white-space:nowrap;flex:none}
+.mem-badge-child{background:#f5e6c8;color:#7a4e16}
+.mem-meta{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 12px}
+.mem-note{font-size:14px;line-height:1.55;color:#263931;margin:0;flex:1;overflow-wrap:anywhere}
+.mem-card-foot{display:flex;gap:12px;flex-wrap:wrap;padding-top:10px;border-top:1px solid #ece7d9;font-size:13px;font-weight:600}
+.mem-card-foot a,.mem-card-foot button{color:var(--green);text-decoration:underline;text-underline-offset:4px;text-decoration-color:#b89458}
+.mem-card-foot a:hover,.mem-card-foot button:hover{color:#986325}
+
+.mem-empty{background:#fffdf7;border:1px solid var(--line);border-radius:10px;padding:28px;text-align:center;color:var(--muted)}
+.mem-scope-note{background:#f5efe0;border:1px solid #dccfa9;border-radius:10px;padding:22px;margin-bottom:22px}
+.mem-scope-note p{margin:0 0 12px}
+.mem-footer-note{margin-top:34px;padding:20px 22px;background:#f3efe3;border-left:3px solid #9a733b;border-radius:0 8px 8px 0;font-size:14px;color:#33463d;line-height:1.6}
+.mem-footer-note p{margin:0 0 8px}
+.mem-footer-note p:last-child{margin:0}
+
+@media(max-width:1024px){
+.mem-wall,.mem-artefacts{grid-template-columns:repeat(2,minmax(0,1fr))}
+.mem-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:640px){
+.mem-hero-grid{grid-template-columns:1fr}
+.mem-candle{display:none}
+.mem-wall,.mem-artefacts,.mem-stats{grid-template-columns:1fr}
+.mem-card-top{flex-direction:column;gap:6px}
+}

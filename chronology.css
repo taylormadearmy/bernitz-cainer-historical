@@ -1,0 +1,65 @@
+﻿family-timeline{display:block;max-width:1080px;margin:auto;overflow-wrap:anywhere}
+family-timeline [hidden]{display:none}
+.ct-tabs,.ct-summary,.ct-caption,.ct-profile,.ct-cites{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.ct-tabs button{border:1px solid var(--line);border-radius:30px;padding:7px 16px;font-size:14px}
+.ct-tabs button[aria-pressed=true]{background:var(--green);color:var(--paper)}
+.ct-tools{display:grid;grid-template-columns:2fr 1fr 1fr;gap:14px;margin:22px 0}
+.ct-tools label{min-width:0;font-size:13px;font-weight:600}
+.ct-tools :is(input,select){display:block;font-size:16px;font-weight:400;margin:5px 0 0;height:48px;padding:8px 12px}
+.ct-tools select:disabled{opacity:.5}
+.ct-chart{background:var(--deep);color:var(--paper);border-radius:12px;padding:18px 24px 14px}
+.ct-caption,.ct-summary{justify-content:space-between;font-size:14px}
+.ct-caption button,.ct-summary button,.ct-profile button,.ct-entry details a{text-decoration:underline;text-underline-offset:4px}
+.ct-caption button{color:var(--gold)}
+.ct-caption [aria-pressed=true]{color:var(--paper);text-decoration:none}
+.ct-bars{display:flex;align-items:stretch;justify-content:center;gap:3px;margin-top:6px}
+.ct-bars button{display:flex;flex-direction:column;flex:1;max-width:95px;align-items:center;justify-content:end;min-width:0;height:115px;font-size:12px;font-variant-numeric:tabular-nums;color:#faf8f1;border-radius:4px}
+.ct-bars span{display:block;width:75%;max-width:34px;white-space:nowrap}
+.ct-bars span:after{content:'';display:block;height:var(--height);background:#80ac96;margin-top:4px;border-radius:3px 3px 0 0;transition:background .2s}
+.ct-bars b{display:block;width:100%;font-weight:400;padding-top:5px;border-top:1px solid #91ae99}
+.ct-bars button:disabled{cursor:default;color:#a2b7ab}
+.ct-bars button:is([aria-pressed=true],:enabled:hover,:focus-visible){color:var(--gold);background:#ffffff10}
+.ct-bars button:is([aria-pressed=true],:enabled:hover,:focus-visible) span:after{background:var(--gold)}
+.ct-summary{padding:20px 0;border-bottom:1px solid var(--line)}
+.ct-profile:not(:empty){margin-bottom:16px;font-size:14px}
+.ct-results{margin:14px 0}
+.ct-item{display:grid;grid-template-columns:clamp(138px,19%,200px) 1fr;position:relative}
+.ct-item time{padding:27px 12px 0 0;font:21px var(--serif);font-variant-numeric:tabular-nums}
+.ct-entry{border-left:1px solid #bcb294;position:relative;padding:26px 0 28px 38px;min-width:0}
+.ct-entry:before{content:'';position:absolute;left:-6px;top:34px;width:11px;height:11px;border-radius:50%;background:#94602b;box-shadow:0 0 0 5px var(--paper)}
+.ct-entry:after{content:'';position:absolute;left:38px;right:0;bottom:0;border-bottom:1px solid var(--line)}
+.ct-entry h3{font-size:clamp(21px,2vw,29px);line-height:1.22;letter-spacing:-.02em;margin:7px 0 0;max-width:42ch}
+.ct-entry .chips{margin:14px 0 0;gap:6px}
+.ct-entry details,.ct-cites{margin-top:12px;color:var(--muted);font-size:14px}
+.ct-entry summary{cursor:pointer;width:fit-content}
+.ct-entry details a{display:block;margin-top:6px}
+.ct-cites .chip{border:none;padding:0;background:none;text-decoration:underline;text-underline-offset:3px}
+.ct-photo{float:right;margin:2px 0 10px 16px;max-width:20%;cursor:zoom-in}
+.ct-photo img{width:90px;aspect-ratio:4/5;object-fit:cover;border-radius:4px}
+.ct-more{margin:auto}
+@media(max-width:870px){
+ .ct-dense b{writing-mode:vertical-rl;width:auto;min-height:40px}
+ .ct-dense button{height:136px}
+}
+@media(max-width:650px){
+ .ct-tabs button{padding:6px 11px;font-size:13px}
+ .ct-tools{grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+ .ct-tools label:first-child{grid-column:1/-1}
+ .ct-chart{padding:13px 10px}
+ .ct-bars{gap:1px}
+ .ct-bars button{font-size:11px}
+ .ct-dense span{font-size:0}
+ .ct-dense button{height:112px}
+ .ct-item{display:block;border-left:1px solid #bcb294;margin-left:6px;padding:22px 0 12px 20px}
+ .ct-item time{font-size:20px;padding:0}
+ .ct-entry{padding:6px 0 15px;border:0;position:static}
+ .ct-entry:after{left:20px}
+ .ct-photo{margin-left:10px}
+ .ct-entry:before{top:29px}
+ .ct-entry .chip{font-size:13px}
+}
+@media(max-width:480px){
+ .ct-dense b{font-size:10px}
+ .ct-dense button:nth-child(even):not(:last-child):not([aria-pressed=true]) b{visibility:hidden}
+}
+.ct-help{font-size:14px;color:var(--muted);margin:0 0 16px}

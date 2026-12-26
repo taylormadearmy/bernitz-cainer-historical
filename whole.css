@@ -1,0 +1,49 @@
+.tree-nav,.sub-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px;padding:6px;border-radius:26px;background:#efeae0;border:1px solid var(--line);width:fit-content;max-width:100%}
+.tree-nav a,.sub-nav a{padding:7px 14px;border-radius:20px;font-size:14px;text-decoration:none;color:var(--green);line-height:1.25;white-space:nowrap}
+.tree-nav a:hover,.sub-nav a:hover{background:#e4decb}
+.tree-nav a[aria-current="page"],.sub-nav a[aria-current="page"]{background:var(--green);color:#fff}
+.whole h1{font-size:clamp(34px,3.4vw,50px);margin:6px 0 14px}
+.whole-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
+.whole-tools :is(input,select,button){padding:8px 13px;border-radius:24px;border:1px solid #c9c8b6;background:#fffef9;color:var(--deep);font:inherit}
+.whole-tools input[type="search"]{min-width:200px;flex:1 1 220px;max-width:320px}
+.whole-tools button{cursor:pointer;min-width:38px}
+.whole-tools button:hover{background:var(--green);color:#fff}
+.whole-tools output{min-width:46px;text-align:center;font-variant-numeric:tabular-nums;color:var(--muted)}
+.whole-jump{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.whole-wrap{position:relative;border:1px solid var(--line);border-radius:15px 15px 0 0;overflow:hidden;background:#ebeede}
+.whole-stage{position:relative;height:clamp(420px,62vh,760px);width:100%;touch-action:none;user-select:none;cursor:grab;overflow:hidden}
+.whole-stage:active{cursor:grabbing}
+.whole-stage canvas{display:block;width:100%;height:100%}
+.whole-mini{position:absolute;right:12px;bottom:12px;width:170px;height:96px;border:1px solid #aebaa9;border-radius:10px;background:#fffef9e8;overflow:hidden;cursor:crosshair;box-shadow:0 4px 14px #153e2824}
+.whole-mini canvas{display:block;width:100%;height:100%}
+.whole-info{border:1px solid var(--line);border-top:0;border-radius:0 0 15px 15px;background:#fffef9;padding:15px 18px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.whole-who{display:flex;align-items:center;gap:12px;min-width:0}
+.whole-badge{width:38px;height:38px;flex:none;display:grid;place-items:center;font:700 18px/1 var(--serif);color:#fff}
+.whole-badge.sex-M{border-radius:5px;background:#1f4a40}
+.whole-badge.sex-F{border-radius:50%;background:#9c4e32}
+.whole-badge.sex-U{border-radius:9px;background:#7e7a70;border:2px dashed #fff}
+.whole-who strong{display:block;font:22px/1.15 var(--serif);color:var(--deep)}
+.whole-who small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.whole-legend{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px;padding:10px 14px;border-radius:12px;background:#f5f1e6;border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.whole-legend span{display:inline-flex;align-items:center;gap:6px}
+.leg-sw{display:inline-block;width:15px;height:12px;border:2px solid currentColor}
+.leg-m{border-radius:2px;color:#1f4a40;background:#1f4a4020}
+.leg-f{border-radius:999px;color:#9c4e32;background:#9c4e3220}
+.leg-u{border-radius:3px;border-style:dashed;color:#7e7a70;background:#7e7a7018}
+.leg-p{display:inline-block;width:18px;height:5px;border-top:2px solid #b8822c;border-bottom:2px solid #b8822c}
+.leg-d{display:inline-block;width:18px;height:0;border-top:2px dashed #8a6a38}
+/* Standard sex shape cues in Branch explorer (universe) too */
+.uni-plane button.sex-M{border-radius:5px;border-left:5px solid #1f4a40}
+.uni-plane button.sex-F{border-radius:24px;border-left:5px solid #9c4e32}
+.uni-plane button.sex-U{border-radius:11px;border-style:dashed;border-left:4px dashed #7e7a70}
+@media(max-width:650px){
+ .tree-nav,.sub-nav{gap:4px;padding:4px;border-radius:18px}
+ .tree-nav a,.sub-nav a{padding:6px 10px;font-size:12px}
+ .whole-tools{gap:6px;font-size:13px}
+ .whole-tools input[type="search"]{min-width:140px;max-width:100%}
+ .whole-stage{height:52dvh}
+ .whole-mini{width:104px;height:62px}
+ .whole-info{padding:12px}
+ .whole-legend{font-size:12px;gap:6px 12px}
+}
+@media print{.tree-nav,.sub-nav,.whole-tools,.whole-jump,.whole-mini{display:none}}

@@ -1,0 +1,204 @@
+﻿window.familyAtlas=(place='')=>'<family-atlas data-place="'+esc(place)+'"></family-atlas>'
+
+customElements.define('family-atlas', class extends HTMLElement{
+  disconnectedCallback(){this.resize?.disconnect();if(this._timer)clearInterval(this._timer)}
+  connectedCallback(){
+    const get=s=>this.querySelector(s)
+    const byName=new Map()
+    const region=(x,y)=>x>110?'Oceania':x<-30?'Americas':y<0?'Southern Africa':x>30?'Levant':x<0?'Britain':'Continental Europe'
+    for(const e of events){
+      const [,name,x,y]=e
+      if(!byName.has(name))byName.set(name,{name,x,y:-y,area:region(x,y),rows:[]})
+      byName.get(name).rows.push(e)
+    }
+    const places=[...byName.values()].sort((a,b)=>a.name.localeCompare(b.name))
+    const selected=byName.get(this.dataset.place)
+    const url=p=>'atlas/'+encodeURIComponent(p.name)
+    const link=p=>href(url(p),esc(p.name)+' <small>'+p.rows.length+'</small>','fa-city')
+    const areas=['All places',...new Set(places.map(p=>p.area))]
+    let active=selected?.area||areas[0], group=places, zoom=1, centre=null, eraYear=null
+    const allYears=events.map(e=>+e[0].slice(0,4)).filter(Boolean)
+    const minY=Math.min(...allYears,1820), maxY=Math.max(...allYears,1960)
+    this.innerHTML=`
+      <div class="label">${places.length} places · ${events.length} events</div>
+      <div class="fa-title"><h1>Family places</h1>
+        <select aria-label="Jump to a place"><option value="">Choose a place</option>${places.map(p=>`<option value="${esc(p.name)}" ${p===selected?'selected':''}>${esc(p.name)} (${p.rows.length})</option>`).join('')}</select>
+      </div>
+      <div class="fa-regions" role="group" aria-label="Explore a region">
+        ${areas.map((name,i)=>`<button data-region="${i}">${name}</button>`).join('')}
+      </div>
+      <div class="fa-era-bar" role="group" aria-label="Filter map by historical year">
+        <button data-era-all aria-pressed="true">All years</button>
+        <button data-era-play aria-label="Play through history">▶ Play</button>
+        <input class="fa-era-slider" type="range" min="${minY}" max="${maxY}" value="${maxY}" aria-label="Choose year">
+        <span class="fa-era-readout" aria-live="polite">All years</span>
+        <a class="fa-era-link" href="#year/1900" hidden>Open year view →</a>
+      </div>
+      <div class="fa-grid">
+        <div class="fa-left">
+          <div class="fa-map" tabindex="0" role="group" aria-label="Family map. Arrow keys move the map. Plus and minus change zoom.">
+            <svg aria-hidden="true" preserveAspectRatio="none"><path vector-effect="non-scaling-stroke" d="${world.join('')}"/></svg>
+            <div class="fa-pins"></div>
+            <div class="fa-controls"><button data-zoom="1" aria-label="Zoom in">+</button><button data-zoom="-1" aria-label="Zoom out">−</button><button data-zoom="0" aria-label="Fit map to places">⤢</button></div>
+            <small>Natural Earth · approximate locations</small>
+          </div>
+          <div class="fa-guide">Numbers group nearby places. Select a number to explore them.</div>
+          <div class="fa-choices" aria-live="polite"></div>
+        </div>
+        <div class="fa-content"></div>
+      </div>`
+    const map=get('.fa-map'), content=get('.fa-content'), choices=get('.fa-choices')
+    const index=()=>{
+      const evCount=group.reduce((s,p)=>s+p.rows.filter(e=>!eraYear||+e[0].slice(0,4)<=eraYear).length,0)
+      content.innerHTML=`<div class="label">${group.length} ${group.length===1?'place':'places'} · ${evCount} ${evCount===1?'event':'events'}${eraYear?' through '+eraYear:''}</div>
+        <h2>${active}</h2><div class="fa-list">${group.map(link).join('')}</div>`
+    }
+    const detail=p=>{
+      const yrs=[...new Set(p.rows.map(e=>e[0].slice(0,4)))]
+      content.innerHTML=`<div class="label">${yrs[0]}${yrs.length>1?' – '+yrs.at(-1):''} · ${p.rows.length} ${p.rows.length===1?'event':'events'}</div>
+        <h2>${esc(p.name)}</h2>
+        ${href('timeline/'+encodeURIComponent(p.name),'Open in timeline '+icon('right'),'link')}
+        ${p.rows.map(e=>`<article><time datetime="${esc(e[0])}">${date(e[0])}</time>
+          <h3>${esc(e[4])}</h3>
+          <div class="chips">${list(e[5]).map(person).join('')}</div>
+          <div class="fa-sources">Sources ${list(e[6]).map(source).join(' ')}</div>
+        </article>`).join('')}`
+    }
+    let bounds,clusters=[],scaleX,scaleY,showDetail=!!selected
+    const fit=points=>{
+      const xs=points.map(p=>p.x),ys=points.map(p=>p.y)
+      const left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys)
+      bounds={x:(left+right)/2,y:(top+bottom)/2,w:Math.max(4,right-left),h:Math.max(3,bottom-top)}
+      zoom=1
+      centre={x:bounds.x,y:bounds.y}
+      draw()
+    }
+    const draw=()=>{
+      const w=map.clientWidth,h=map.clientHeight
+      if(!w||!h)return
+      const aspect=Math.cos(bounds.y*Math.PI/180)
+      scaleY=Math.min((w-102)/bounds.w/aspect,(h-110)/bounds.h)*zoom
+      scaleX=scaleY*aspect
+      const width=w/scaleX,height=h/scaleY
+      const x0=centre.x-width/2,y0=centre.y-height/2
+      get('.fa-map svg').setAttribute('viewBox',[x0,y0,width,height].join(' '))
+      const pins=group.map(p=>({x:(p.x-x0)*scaleX,y:(p.y-y0)*scaleY,items:[p]}))
+        .filter(p=>p.x>8&&p.x<w-8&&p.y>12&&p.y<h-18)
+      // Merge the nearest symbols first, rechecking centroids after each merge.
+      for(;;){
+        let pair=null,distance=44
+        pins.forEach((a,i)=>pins.slice(i+1).forEach((b,j)=>{
+          const d=Math.hypot(a.x-b.x,a.y-b.y)
+          if(d<distance){pair=[i,i+j+1];distance=d}
+        }))
+        if(!pair)break
+        const a=pins[pair[0]],b=pins.splice(pair[1],1)[0],weight=b.items.length/(a.items.length+b.items.length)
+        a.x+=(b.x-a.x)*weight
+        a.y+=(b.y-a.y)*weight
+        a.items.push(...b.items)
+      }
+      clusters=pins
+      const boxes=pins.map(p=>[p.x-22,p.y-21,p.x+22,p.y+21])
+      boxes.push([w-60,0,w,149],[0,h-24,w,h])
+      const labels=pins.map(({x,y,items})=>{
+        const text=items.length===1?items[0].name:items.every(p=>p.area===items[0].area)?items[0].area:''
+        if(!text||items.length>1&&active!==areas[0])return ''
+        const size=text.length*7.5+12
+        for(const [l,t] of [[x-size/2,y+23],[x-size/2,y-45],[x+23,y-11],[x-23-size,y-11]]){
+          const r=l+size,b=t+22
+          if(l<3||t<3||r>w-3||b>h-3||boxes.some(([a,c,d,e])=>l<d&&r>a&&t<e&&b>c))continue
+          boxes.push([l,t,r,b])
+          return `<span class="fa-name" style="left:${l}px;top:${t}px;width:${size}px">${esc(text)}</span>`
+        }
+        return ''
+      })
+      get('.fa-pins').innerHTML=pins.map(({x,y,items},i)=>{
+        const label=esc(items.map(p=>p.name).join(', '))
+        const recent=eraYear&&items.some(p=>p.rows.some(e=>{const y=+e[0].slice(0,4);return y<=eraYear&&y>=eraYear-5}))
+        const attrs=`class="fa-pin ${showDetail&&items.includes(selected)?'fa-selected':''} ${recent?'fa-recent':''}" style="left:${x}px;top:${y}px" title="${label}" aria-label="${label}"`
+        return items.length>1?`<button ${attrs} data-cluster="${i}">${items.length}</button>`:`<a ${attrs} href="#${url(items[0])}"><span></span></a>`
+      }).join('')+labels.join('')
+      get('[data-zoom="-1"]').disabled=zoom<=1
+      get('[data-zoom="1"]').disabled=zoom>=8
+    }
+    const selectRegion=(refit=true)=>{
+      group=places.filter(p=>(active===areas[0]||p.area===active)&&(!eraYear||p.rows.some(e=>+e[0].slice(0,4)<=eraYear)))
+      for(const b of this.querySelectorAll('[data-region]'))b.setAttribute('aria-pressed',areas[b.dataset.region]===active)
+      const allBtn=get('[data-era-all]'), readout=get('.fa-era-readout'), yLink=get('.fa-era-link')
+      if(allBtn)allBtn.setAttribute('aria-pressed',!eraYear)
+      if(readout)readout.textContent=eraYear?`Through ${eraYear}`:'All years'
+      if(yLink){yLink.hidden=!eraYear;if(eraYear)yLink.href='#year/'+eraYear}
+      choices.innerHTML=''
+      if(showDetail)detail(selected)
+      else index()
+      if(refit&&group.length)fit(group)
+      else draw()
+    }
+    const slider=get('.fa-era-slider'), playBtn=get('[data-era-play]')
+    const stopPlay=()=>{if(this._timer){clearInterval(this._timer);this._timer=null;playBtn.textContent='▶ Play'}}
+    slider.oninput=()=>{stopPlay();eraYear=+slider.value;showDetail=false;selectRegion(false)}
+    get('[data-era-all]').onclick=()=>{stopPlay();eraYear=null;slider.value=maxY;selectRegion(true)}
+    playBtn.onclick=()=>{
+      if(this._timer){stopPlay();return}
+      if(!eraYear||eraYear>=maxY)eraYear=minY
+      slider.value=eraYear
+      playBtn.textContent='❚❚ Pause'
+      selectRegion(false)
+      this._timer=setInterval(()=>{
+        eraYear+=2
+        if(eraYear>=maxY){eraYear=maxY;slider.value=eraYear;selectRegion(false);stopPlay();return}
+        slider.value=eraYear
+        selectRegion(false)
+      },140)
+    }
+    const move=(x,y)=>{
+      centre.x=Math.max(-180,Math.min(180,x))
+      centre.y=Math.max(-85,Math.min(85,y))
+      draw()
+    }
+    const magnify=step=>{
+      if(!step){fit(group);choices.innerHTML='';return}
+      zoom=Math.max(1,Math.min(8,zoom*2**step))
+      draw()
+    }
+    get('select').onchange=e=>location.hash=e.target.value?url(byName.get(e.target.value)):'atlas'
+    this.onclick=e=>{
+      const button=e.target.closest('button')
+      if(!button)return
+      const d=button.dataset
+      if('region' in d){
+        active=areas[d.region]
+        showDetail=false
+        get('select').value=''
+        history.replaceState(null,'','#atlas')
+        selectRegion()
+      }
+      if('zoom' in d)magnify(+d.zoom)
+      if('cluster' in d){
+        const items=clusters[d.cluster].items
+        choices.innerHTML='<div class="label">Nearby places</div>'+items.sort((a,b)=>a.name.localeCompare(b.name)).map(link).join('')
+        choices.scrollTop=0
+        fit(items)
+        choices.querySelector('a').focus({preventScroll:true})
+      }
+    }
+    map.onkeydown=e=>{
+      const offset={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key]
+      if(offset){e.preventDefault();move(centre.x+offset[0]*55/scaleX,centre.y+offset[1]*55/scaleY)}
+      if(['+','=','-'].includes(e.key))magnify(e.key==='-'?-1:1)
+    }
+    let drag=null
+    map.onpointerdown=e=>{
+      if(e.target.closest('a,button')||e.button!==0)return
+      map.setPointerCapture(e.pointerId)
+      drag={x:e.clientX,y:e.clientY,cx:centre.x,cy:centre.y}
+    }
+    map.onpointermove=e=>{
+      if(drag)move(drag.cx+(drag.x-e.clientX)/scaleX,drag.cy+(drag.y-e.clientY)/scaleY)
+    }
+    map.onlostpointercapture=()=>drag=null
+    selectRegion()
+    this.resize=new ResizeObserver(draw)
+    this.resize.observe(map)
+  }
+})
