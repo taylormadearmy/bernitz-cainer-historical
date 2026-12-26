@@ -446,13 +446,69 @@ function pretoriaEvidence(id){
  '<details><summary>How to check file 97786</summary><p>Search the TAB repository for Herzenberg. Look for ZA TAB MHG_0_97786_1. Check for Theresa and Milton before using the names of the parents.</p></details>'+
  href('research/Piltene-connections','Compare the Pretoria and Piltene records','chip')+'</section>'
 }
+function bioPhotos(p){
+ const id=p.id, seen=new Set(), items=[]
+ const add=(img,cap)=>{
+  if(!img||seen.has(img))return
+  if(!img.startsWith('ev:')&&!media[img])return
+  seen.add(img); items.push([img,cap||reviews[img]||(img.startsWith('ev:')?img.slice(3).replace(/\.[^.]+$/,'').replaceAll('-',' '):media[img]?.[0]||'')])
+ }
+ const direct=profilePhotos[id]||(portraits[id]?[portraits[id]]:[])
+ for(const x of direct)add(x+'.jpg')
+ const extra={nancy:['B49.jpg','B48.jpg'],mike:['B49.jpg','B48.jpg'],julb:['B49.jpg','B48.jpg','B105.jpg'],hettie:['B50.jpg','B48.jpg']}
+ for(const x of (extra[id]||[]))add(x)
+ const m=window.memorialById?.[id]
+ if(m?.photo)add(m.photo,m.site+' · '+m.date)
+ for(const d of (window.docByPerson?.[id]||[]))if(d.sides?.[0]?.img)add(d.sides[0].img,d.title)
+ if(!items.length)return ''
+ return '<section class="bio-gallery"><h3>Photographs &amp; Original Scans</h3><div class="bio-thumbs">'+
+  items.slice(0,4).map(([img,cap])=>'<figure>'+photo(img)+'<figcaption>'+esc(cap.slice(0,180))+'</figcaption></figure>').join('')+
+  '</div></section>'
+}
+function bioBookExcerpts(p){
+ const words=norm(p.name).split(' ').filter(w=>w.length>=3)
+ if(!words.length)return ''
+ const first=words[0], last=words.at(-1), out=[], seen=new Set()
+ for(const ref of (p.refs||[])){
+  const letter=ref[0], n=+ref.slice(1)
+  if(!'BACGR'.includes(letter)||!n)continue
+  const code=letter+(letter==='G'&&n>=15?n+1:n)
+  const page=pg[code]
+  if(!page||!page.text||seen.has(code))continue
+  seen.add(code)
+  const paras=page.text.split(/\n+/).map(s=>s.trim()).filter(s=>s.length>45)
+  const hit=paras.find(s=>{const t=norm(s);return t.includes(first)&&(words.length<2||t.includes(last)||t.includes(first+' '))})||paras.find(s=>norm(s).includes(first))
+  if(hit)out.push({code,book:books[letter]||letter,ref,text:hit.length>380?hit.slice(0,377)+'…':hit})
+  if(out.length>=3)break
+ }
+ if(!out.length)return ''
+ return '<section class="bio-excerpts"><h3>From Charles’s Books</h3>'+
+  out.map(x=>'<blockquote><p>“'+esc(x.text)+'”</p><footer>'+href('read/'+x.code,esc(x.book+' · '+x.ref)+' — read full page ↗','link')+'</footer></blockquote>').join('')+
+  '</section>'
+}
+function bioContextStrips(id){
+ let html=''
+ const m=window.memorialById?.[id]
+ if(m){
+  const docs=window.docByPerson?.[id]||[]
+  html+='<div class="bio-memorial"><div><strong>Holocaust Memorial</strong> · '+esc(m.site)+' ('+esc(m.date)+') · '+esc(m.origin)+'</div><div class="chips">'+href('memorial','Open Holocaust Memorial ↗','chip')+(docs[0]?href('documents/'+docs[0].id,'Side-by-side document viewer ↗','chip'):'')+'</div></div>'
+ } else {
+  const docs=window.docByPerson?.[id]||[]
+  if(docs.length)html+='<div class="bio-memorial bio-doc-strip"><div><strong>Preserved Primary Document</strong> · '+esc(docs[0].title)+'</div><div class="chips">'+href('documents/'+docs[0].id,'Open side-by-side viewer ↗','chip')+'</div></div>'
+ }
+ const reps=Object.entries(report||{}).filter(([,md])=>md.includes('#bio/'+id+')')||md.includes('#tree/'+id+')')).map(([k])=>k)
+ if(reps.length){
+  html+='<section class="bio-reports"><div class="label">Research notebooks mentioning this profile</div><div class="chips">'+reps.map(k=>href('research/'+k,esc(k.replaceAll('-',' '))+' ↗','chip')).join('')+'</div></section>'
+ }
+ return html
+}
 function biography(id){
  const p=P[id]
  return heading('Family biography',p.name)+'<div class="ds-bar">'+visitorLine(id)+profileResearch(id)+href('desk/'+id,'Research notes','chip')+href('tree/'+id,'Family tree','chip')+href('universe/'+id,'Explore branch','chip')+href('book/'+id,'Make a book','chip')+href('contribute/'+id,'Share a memory','chip')+'</div>'+
  (['levCis','levCisG','levIsrael','levLouis'].includes(id)?href('cases/cissie','Compare the two Cissies and the Grimsby marriage ↗','chip'):'')+
  (id==='michel'?'<section class="registry-links"><h2>Is this the same Michel?</h2><p>Charles described a brewer. These court notices name a distiller and a property owner. Neither identifies his family.</p><div class="actions">'+photo('ev:Michel-Goldingen-1868.png')+photo('ev:Michel-Libau-1883.png')+'</div>'+href('research/Michel-notices','Compare the two notices and their sources','chip')+'</section>':'')+
   dahmenEvidence(id)+lodzEvidence(id)+doubleCousins(id)+meybergFamily(id)+capeFamily(id)+memorialEvidence(id)+cohenAlbum(id)+fischChart(id)+grimsbyGrant(id)+leedsJeweller(id)+surnameComparisons(id)+hopeStreet(id)+rosenheadHouseholds(id)+hamiltonTrail(id)+aronAddress(id)+westAvenue(id)+royalTailors(id)+copenhagenStreet(id)+deventerHomes(id)+korbachFamily(id)+frankRegisters(id)+pricemanHouse(id)+primroseShop(id)+germistonEvidence(id)+gavronEstate(id)+treismanFamily(id)+pretoriaEvidence(id)+sharedDutchRecords(id)+
- '<div class="ds-prose">'+profileSummary(p)+'<div class="ds-bar">'+p.refs.map(source).join('')+'</div><p class="hint">This account uses recorded relationships and dates. The references belong to the profile as a whole. Missing facts are left open.</p>'+
+ '<div class="ds-prose">'+bioContextStrips(id)+profileSummary(p)+bioPhotos(p)+bioBookExcerpts(p)+'<p class="hint">This account uses recorded relationships and dates. The references belong to the profile as a whole. Missing facts are left open.</p>'+
  href('ask/'+encodeURIComponent(p.name),'Look for mentions in the books ↗','link')+'</div>'
 }
 function familyBook(id=getVisitor()){

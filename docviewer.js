@@ -216,6 +216,8 @@ window.documentViewer=(()=>{
   }
  ]
 
+ window.docByPerson={}
+ for(const d of DOCS)for(const pid of d.people)(window.docByPerson[pid]??=[]).push(d)
  function bind(doc){
   const pane=document.querySelector('.dv-scan-pane')
   if(!pane)return

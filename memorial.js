@@ -106,6 +106,7 @@ window.holocaustMemorial=(()=>{
  ]
 
  const GROUPS=['All','Sobibor','Auschwitz','Treblinka','Riga & Latvia','Theresienstadt','Other Camps & Ghettos','Children','Preserved scans']
+ window.memorialById=Object.fromEntries(ROSTER.map(r=>[r.id,r]))
 
  const candleSVG=`<svg class="mem-candle" viewBox="0 0 76 108" fill="none" aria-hidden="true">
   <ellipse cx="38" cy="24" rx="18" ry="20" fill="#e4bf7f" opacity=".16"/>
