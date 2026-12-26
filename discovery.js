@@ -456,7 +456,7 @@ function bioPhotos(p){
  }
  const direct=profilePhotos[id]||(portraits[id]?[portraits[id]]:[])
  for(const x of direct)add(x+'.jpg')
- const extra={nancy:['B49.jpg','B48.jpg'],mike:['B49.jpg','B48.jpg'],julb:['B49.jpg','B48.jpg','B105.jpg'],hettie:['B50.jpg','B48.jpg'],ernie:[['ev:Witbank-HOD-1975-Jubilee.jpg','Witbank H.O.D. Golden Jubilee (March 1975) · E. Bernitz listed 4th from left in back row']]}
+ const extra={nancy:['B49.jpg','B48.jpg'],mike:['B49.jpg','B48.jpg'],julb:['B49.jpg','B48.jpg','B105.jpg'],hettie:['B50.jpg','B48.jpg'],ernie:[['ev:Witbank-HOD-1975-Jubilee.jpg','Witbank H.O.D. Golden Jubilee (March 1975) · E. Bernitz listed 4th from left in back row']],we1:[['ev:Boyertown-Bank-Charter-2137.jpg','Specimen banknote · National Bank of Boyertown (Charter 2137) — Jacob W. Wallach was President 1897–1904 (proposed match pending estate file)']]}
  for(const x of (extra[id]||[]))Array.isArray(x)?add(x[0],x[1]):add(x)
  const m=window.memorialById?.[id]
  if(m?.photo)add(m.photo,m.site+' · '+m.date)
@@ -521,6 +521,42 @@ function bioBookExcerpts(p){
   (rest.length?'<details class="bio-more-excerpts"><summary>Read '+rest.length+' more '+(rest.length===1?'passage':'passages')+' from Charles’s books</summary>'+rest.map(card).join('')+'</details>':'')+
   '</section>'
 }
+function bioMediaAndArticles(id){
+ const items={
+  mo:[
+   ['1950s 16mm Witbank Film — Combined Reel (5m 12s, MPG)','private/originals/Witbank-1950s-Maurice-Bernitz/Witbank16mm.mpg','Filmed by Maurice Bernitz (1957 induction of Rabbi Barron & H.O.D. dance).','https://www.mannbarry.net/Witbank/Bernitz/Bernitz.html'],
+   ['1957 Induction of Rabbi Barron (slowed clip, WMV)','private/originals/Witbank-1950s-Maurice-Bernitz/Barron.wmv','Local archival copy of Maurice Bernitz’s 16mm Witbank footage.','https://www.mannbarry.net/Witbank/Bernitz/Barron.wmv'],
+   ['1950s Witbank H.O.D. Dance (slowed clip, WMV)','private/originals/Witbank-1950s-Maurice-Bernitz/H.O.D.wmv','Local archival copy of Maurice Bernitz’s 16mm Witbank footage.','https://www.mannbarry.net/Witbank/Bernitz/H.O.D.wmv'],
+   ['Witbank H.O.D. Lodge Members List (27 March 1949)','private/evidence/source-ab29d34c5fcb1b5db9af2df7.txt','Records Maurice Bernitz, Theatre Manager, age 26, born Pyramid, Tvl.','https://www.barrymann.net/HOD/MembersList.html']
+  ],
+  ernie:[
+   ['Witbank H.O.D. Lodge Members List (20 October 1965)','private/evidence/source-ab29d34c5fcb1b5db9af2df7.txt','Records Ernest Bernitz, Accountant & Hotelier, age 37, born Davel.','https://www.barrymann.net/HOD/MembersList.html'],
+   ['1975 Witbank H.O.D. Golden Jubilee Page Caption','private/evidence/source-db10f121518c66f524af99fa.txt','Lists E. Bernitz fourth from left in the back row outside Witbank Synagogue.','https://barrymann.net/HOD1975/HOD1975.htm']
+  ],
+  ja:[
+   ['SAJAA Historical Article (PDF) — Dr. Jack Abelsohn & SASA Archives','private/evidence/source-fe67648e1a6bfc044da4d790.pdf','Peer-reviewed Southern African Journal of Anaesthesia and Analgesia article.','https://sajaa.co.za/index.php/sajaa/article/download/915/909'],
+   ['UCT Nagin Parbhoo History of Anaesthesia Museum','private/evidence/source-4eb4862a66a1b65a22d4a25d.txt','Credits Dr. Jack Abelsohn (1956) as SASA founder, first archivist & collection co-founder.','https://health.uct.ac.za/department-anaesthesia/clinical-subdivisions/nagin-parbhoo-history-anaesthesia-museum']
+  ],
+  isid:[
+   ['Afrikaans Wikipedia — Alfred & Isador Bernitz (secondary biography)','private/evidence/source-0dbb81d6d03df1e1d92aabb2.txt','Records Isador Bernitz in Smithfield, Gen. de Wet’s commando, and farm Caledondraai.','https://af.wikipedia.org/wiki/Alfred_Bernitz']
+  ],
+  alfb:[
+   ['Afrikaans Wikipedia — Alfred Bernitz (secondary biography)','private/evidence/source-0dbb81d6d03df1e1d92aabb2.txt','Records Grey College, Wits, WWII UDF service, L. Suzman Ltd., and Johannesburg Chamber of Commerce.','https://af.wikipedia.org/wiki/Alfred_Bernitz']
+  ],
+  we1:[
+   ['SPMC U.S. National Bank Lookup — Charter 2137 (Boyertown, PA)','private/evidence/source-1534ed5523df42359747298b.txt','Records Jacob W. Wallach as President of The National Bank of Boyertown (1897–1904; proposed match).','https://banklookup.spmc.org/bank/2137'],
+   ['Boyertown Democrat (5 August 1922) — Funeral & $100,000+ Estate','private/evidence/source-d16836a08d8b59bb36accdd1.txt','Names wife Hettie and executors Rachel Rosenberg & Moses M. Deegan (proposed match pending estate file).','https://pagenweb.org/~berks/oldberkssite/obits/ObitsWa-Wel.html']
+  ]
+ }[id]
+ if(!items||!items.length)return ''
+ const pub=typeof pages!=='undefined'&&!pages.length
+ return '<section class="bio-media-list"><h3>Films, Articles &amp; Preserved Documents</h3><ul>'+
+  items.map(([title,localPath,desc,extUrl])=>'<li><strong>'+esc(title)+'</strong><p>'+esc(desc)+'</p><div class="chips">'+
+   (!pub?'<a class="chip" href="'+esc(localPath)+'" target="_blank" rel="noopener">Open local copy ↗</a>':'')+
+   (extUrl?'<a class="chip" href="'+esc(extUrl)+'" target="_blank" rel="noopener">Original online source ↗</a>':'')+
+   '</div></li>').join('')+
+  '</ul></section>'
+}
 function bioContextStrips(id){
  let html=''
  const m=window.memorialById?.[id]
@@ -544,7 +580,7 @@ function biography(id){
  (id==='michel'?'<section class="registry-links"><h2>Is this the same Michel?</h2><p>Charles described a brewer. These court notices name a distiller and a property owner. Neither identifies his family.</p><div class="actions">'+photo('ev:Michel-Goldingen-1868.png')+photo('ev:Michel-Libau-1883.png')+'</div>'+href('research/Michel-notices','Compare the two notices and their sources','chip')+'</section>':'')+
   dahmenEvidence(id)+lodzEvidence(id)+doubleCousins(id)+meybergFamily(id)+capeFamily(id)+memorialEvidence(id)+cohenAlbum(id)+fischChart(id)+grimsbyGrant(id)+leedsJeweller(id)+surnameComparisons(id)+hopeStreet(id)+rosenheadHouseholds(id)+hamiltonTrail(id)+aronAddress(id)+westAvenue(id)+royalTailors(id)+copenhagenStreet(id)+deventerHomes(id)+korbachFamily(id)+frankRegisters(id)+pricemanHouse(id)+primroseShop(id)+germistonEvidence(id)+gavronEstate(id)+treismanFamily(id)+pretoriaEvidence(id)+sharedDutchRecords(id)
  return heading('Family biography',p.name)+'<div class="ds-bar">'+visitorLine(id)+profileResearch(id)+href('desk/'+id,'Research notes','chip')+href('tree/'+id,'Family tree','chip')+href('universe/'+id,'Explore branch','chip')+href('book/'+id,'Make a book','chip')+href('contribute/'+id,'Share a memory','chip')+'</div>'+
- '<div class="ds-prose">'+bioContextStrips(id)+profileSummary(p)+bioPhotos(p)+bioBookExcerpts(p)+investigations+'<p class="hint">This account uses recorded relationships and dates. The references belong to the profile as a whole. Missing facts are left open.</p>'+
+ '<div class="ds-prose">'+bioContextStrips(id)+profileSummary(p)+bioPhotos(p)+bioMediaAndArticles(id)+bioBookExcerpts(p)+investigations+'<p class="hint">This account uses recorded relationships and dates. The references belong to the profile as a whole. Missing facts are left open.</p>'+
  href('ask/'+encodeURIComponent(p.name),'Look for mentions in the books ↗','link')+'</div>'
 }
 function familyBook(id=getVisitor()){

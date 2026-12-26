@@ -120,3 +120,8 @@ body:has(.ds-book) :is(header,footer,.skip,#branchOptions){display:none}
 .bio-more-excerpts[open] summary::before{content:'▾ '}
 .bio-more-excerpts[open] summary{margin-bottom:8px}
 .tree-rich{margin-top:28px;padding-top:22px;border-top:1px solid var(--line);max-width:920px}
+.bio-media-list{margin:20px 0}
+.bio-media-list h3{font-family:var(--serif);font-size:19px;margin:0 0 10px}
+.bio-media-list ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.bio-media-list li{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.bio-media-list li p{margin:4px 0 8px;font-size:14px;color:var(--muted)}
