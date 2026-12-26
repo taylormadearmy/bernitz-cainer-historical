@@ -349,7 +349,7 @@ function memorialEvidence(id){
    pictures.map(([file,title,caption,page],i)=>'<details'+(i===selected?' open':'')+'><summary>'+title+'</summary>'+photo(file)+'<p>'+caption+'</p>'+href('read/'+page,'See the page','chip')+(i<2?href('read/G39','Read the caption','chip'):'')+'</details>').join('')+
    href('research/Carlton','How the families met','chip')+href('relations/wfMax/paul','Max and Paul’s connection','chip')+'</section>'
  }
- if(['hb3','wb','sheine','chaim','pearl','rei','mo'].includes(id))
+ if(['hb3','wb','sheine','chaim','pearl','rei'].includes(id))
   return '<section class="registry-links estate-clues cape-clues"><h2>Who was Chaim’s friend?</h2><p>Pearl thought he looked like Herman. Charles wondered whether his daughter was called Edna. Compare the two Pinelands families.</p>'+
   '<details><summary>Harold and Pauline · 1837 and 1838</summary><p>Pauline’s inscription mentions a daughter and son-in-law. The index gives Harold’s age as 62. Hirsh of Libau would have been 61.</p>'+photo('ev:Pinelands-Harold-Pauline.jpg')+'</details>'+
   '<details><summary>Abram and Freda · 9838 and 9839</summary><p>Abram and Harold both have fathers called Ze-ev in the cemetery register. Their relationship is unknown.</p>'+photo('ev:Pinelands-Abram-Freda.jpg')+'</details>'+
@@ -539,11 +539,12 @@ function bioContextStrips(id){
 }
 function biography(id){
  const p=P[id]
- return heading('Family biography',p.name)+'<div class="ds-bar">'+visitorLine(id)+profileResearch(id)+href('desk/'+id,'Research notes','chip')+href('tree/'+id,'Family tree','chip')+href('universe/'+id,'Explore branch','chip')+href('book/'+id,'Make a book','chip')+href('contribute/'+id,'Share a memory','chip')+'</div>'+
- (['levCis','levCisG','levIsrael','levLouis'].includes(id)?href('cases/cissie','Compare the two Cissies and the Grimsby marriage ↗','chip'):'')+
+
+ const investigations=(['levCis','levCisG','levIsrael','levLouis'].includes(id)?href('cases/cissie','Compare the two Cissies and the Grimsby marriage ↗','chip'):'')+
  (id==='michel'?'<section class="registry-links"><h2>Is this the same Michel?</h2><p>Charles described a brewer. These court notices name a distiller and a property owner. Neither identifies his family.</p><div class="actions">'+photo('ev:Michel-Goldingen-1868.png')+photo('ev:Michel-Libau-1883.png')+'</div>'+href('research/Michel-notices','Compare the two notices and their sources','chip')+'</section>':'')+
-  dahmenEvidence(id)+lodzEvidence(id)+doubleCousins(id)+meybergFamily(id)+capeFamily(id)+memorialEvidence(id)+cohenAlbum(id)+fischChart(id)+grimsbyGrant(id)+leedsJeweller(id)+surnameComparisons(id)+hopeStreet(id)+rosenheadHouseholds(id)+hamiltonTrail(id)+aronAddress(id)+westAvenue(id)+royalTailors(id)+copenhagenStreet(id)+deventerHomes(id)+korbachFamily(id)+frankRegisters(id)+pricemanHouse(id)+primroseShop(id)+germistonEvidence(id)+gavronEstate(id)+treismanFamily(id)+pretoriaEvidence(id)+sharedDutchRecords(id)+
- '<div class="ds-prose">'+bioContextStrips(id)+profileSummary(p)+bioPhotos(p)+bioBookExcerpts(p)+'<p class="hint">This account uses recorded relationships and dates. The references belong to the profile as a whole. Missing facts are left open.</p>'+
+  dahmenEvidence(id)+lodzEvidence(id)+doubleCousins(id)+meybergFamily(id)+capeFamily(id)+memorialEvidence(id)+cohenAlbum(id)+fischChart(id)+grimsbyGrant(id)+leedsJeweller(id)+surnameComparisons(id)+hopeStreet(id)+rosenheadHouseholds(id)+hamiltonTrail(id)+aronAddress(id)+westAvenue(id)+royalTailors(id)+copenhagenStreet(id)+deventerHomes(id)+korbachFamily(id)+frankRegisters(id)+pricemanHouse(id)+primroseShop(id)+germistonEvidence(id)+gavronEstate(id)+treismanFamily(id)+pretoriaEvidence(id)+sharedDutchRecords(id)
+ return heading('Family biography',p.name)+'<div class="ds-bar">'+visitorLine(id)+profileResearch(id)+href('desk/'+id,'Research notes','chip')+href('tree/'+id,'Family tree','chip')+href('universe/'+id,'Explore branch','chip')+href('book/'+id,'Make a book','chip')+href('contribute/'+id,'Share a memory','chip')+'</div>'+
+ '<div class="ds-prose">'+bioContextStrips(id)+profileSummary(p)+bioPhotos(p)+bioBookExcerpts(p)+investigations+'<p class="hint">This account uses recorded relationships and dates. The references belong to the profile as a whole. Missing facts are left open.</p>'+
  href('ask/'+encodeURIComponent(p.name),'Look for mentions in the books ↗','link')+'</div>'
 }
 function familyBook(id=getVisitor()){
