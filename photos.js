@@ -169,7 +169,7 @@ const privateMemories=(()=>{
  async function refresh(root){
   const entries=await store('getAll')
   root.querySelector('[data-export]').disabled=!entries.length
-  root.querySelector('.fp-list').innerHTML=entries.reverse().map(item=>'<article>'+small(esc(item.kind+' · '+item.created.slice(0,10)))+
+  root.querySelector('.fp-list').innerHTML=entries.reverse().map(item=>'<article>'+small(esc(item.kind+(item.author?' · '+item.author:'')+' · '+item.created.slice(0,10)))+
    context(item.key)+(item.picture?'<img alt="Private attachment" src="'+esc(item.picture)+'">':'')+
    '<p>'+esc(item.text)+'</p><button class="chip" type="button" data-remove-memory="'+item.id+'">Delete entry</button></article>').join('')||'<p>No entries in this browser yet.</p>'
  }
@@ -182,6 +182,7 @@ const privateMemories=(()=>{
   return '<div class="fp fp-private">'+href('photos','← Family album','link')+'<h1>Family contributions</h1><div class="fp-edit">'+
    '<form data-memory="'+esc(key)+'">'+small('About')+context(key)+
    '<p>Entries stay in this browser on this device. They do not change the family tree. Export a private copy before clearing browser data.</p>'+
+   '<label>Your name (optional, for attribution)<input name="author" placeholder="e.g. Cousin Sarah"></label>'+
    '<label>Type<select name="kind"><option>Memory</option><option>Correction</option><option>Identification</option><option>Photograph</option></select></label>'+
    '<label>Note or caption<textarea name="note" placeholder="Who is pictured? Where did this happen? Include sources for corrections." required rows="6"></textarea></label>'+
    '<label>Optional photograph · JPEG, PNG or WebP, up to 10 MB<input type="file" accept="image/jpeg,image/png,image/webp" name="attachment"></label>'+
@@ -198,7 +199,7 @@ const privateMemories=(()=>{
   const submit=f.querySelector('button')
   submit.disabled=true
   try{
-   const entry={text,key:f.dataset.memory,kind:f.elements.kind.value,created:new Date().toISOString()}
+   const entry={text,key:f.dataset.memory,kind:f.elements.kind.value,author:(f.elements.author?.value||'').trim(),created:new Date().toISOString()}
    if(file){
     const reader=new FileReader()
     entry.picture=await new Promise((resolve,reject)=>{reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file)})

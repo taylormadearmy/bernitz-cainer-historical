@@ -2,7 +2,7 @@
 let readerId='kevin'
 try{readerId=localStorage.getItem('bernitz.reader')||readerId}catch{}
 if(family==='cainer'&&readerId==='kevin')readerId='lee'
-window.getVisitor=()=>inFamily(readerId)?readerId:family==='cainer'?'lee':'kevin'
+window.getVisitor=()=>{const d=family==='cainer'?'lee':'kevin';return Object.hasOwn(P,readerId)&&inFamily(readerId)?readerId:Object.hasOwn(P,d)?d:Object.hasOwn(P,'shaul')?'shaul':Object.keys(P)[0]||''}
 window.setVisitor=id=>{
  if(!Object.hasOwn(P,id))return
  readerId=id
@@ -10,6 +10,7 @@ window.setVisitor=id=>{
 }
 function visitorLine(id){
  const v=getVisitor()
+ if(!v||!Object.hasOwn(P,v)||v===id)return ''
  return href('relations/'+id+'/'+v,esc(visitorRelation(id,v))+' · '+esc(P[v].name),'chip')
 }
 function discover(){
