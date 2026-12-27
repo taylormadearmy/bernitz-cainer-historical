@@ -178,29 +178,39 @@
    select(0)
    centre(nodes[0],Math.min(1,Math.max(.72,fitScale())))
   }
-  let dragged=false,distance=0,travel=0
+  let dragged=false,distance=0,travel=0,pinchMid=null,wasPinch=false
   const dist=()=>{const [a,b]=pointers.values();return b?Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY):0}
+  const midPt=()=>{const [a,b]=pointers.values();return b?{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}:null}
   stage.onpointerdown=e=>{
-   if(e.button!==0)return
-   if(!pointers.size){dragged=false;travel=0}
-   pointers.set(e.pointerId,e)
-   distance=dist()
-   e.target.setPointerCapture(e.pointerId)
+   if(e.pointerType==='mouse'&&e.button!==0)return
+   if(!pointers.size){dragged=false;travel=0;wasPinch=false}
+   pointers.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY})
+   if(pointers.size===2){distance=dist();pinchMid=midPt();wasPinch=true;dragged=true}
+   try{stage.setPointerCapture(e.pointerId)}catch{}
   }
   stage.onpointermove=e=>{
    const prev=pointers.get(e.pointerId)
    if(!prev)return
-   pointers.set(e.pointerId,e)
+   pointers.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY})
+   if(pointers.size===2){
+    const rect=stage.getBoundingClientRect(),d=dist(),m=midPt()
+    if(pinchMid&&m){x+=m.x-pinchMid.x;y+=m.y-pinchMid.y}
+    if(distance>0&&d>0&&m)zoom(d/distance,m.x-rect.left,m.y-rect.top)
+    else transform()
+    distance=d;pinchMid=m
+    return
+   }
+   if(wasPinch)return
    travel+=Math.abs(e.clientX-prev.clientX)+Math.abs(e.clientY-prev.clientY)
    dragged=travel>5
    if(!dragged)return
-   if(pointers.size===2){
-    const [a,b]=pointers.values(),rect=stage.getBoundingClientRect(),d=dist()
-    if(distance>0)zoom(d/distance,(a.clientX+b.clientX)/2-rect.left,(a.clientY+b.clientY)/2-rect.top)
-    distance=d
-   }else{x+=e.clientX-prev.clientX;y+=e.clientY-prev.clientY;transform()}
+   x+=e.clientX-prev.clientX;y+=e.clientY-prev.clientY;transform()
   }
-  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=e=>pointers.delete(e.pointerId)
+  const endPtr=e=>{pointers.delete(e.pointerId);if(pointers.size<2){distance=0;pinchMid=null}}
+  stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=endPtr
+  stage.addEventListener('touchmove',e=>{if(e.touches.length>=2)e.preventDefault()},{passive:false})
+  stage.addEventListener('gesturestart',e=>e.preventDefault())
+  stage.addEventListener('gesturechange',e=>e.preventDefault())
   stage.onwheel=e=>{
    if(!e.ctrlKey&&!stage.contains(document.activeElement))return
    e.preventDefault()

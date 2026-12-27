@@ -187,16 +187,45 @@ customElements.define('family-atlas', class extends HTMLElement{
       if(offset){e.preventDefault();move(centre.x+offset[0]*55/scaleX,centre.y+offset[1]*55/scaleY)}
       if(['+','=','-'].includes(e.key))magnify(e.key==='-'?-1:1)
     }
-    let drag=null
+    const ptrs=new Map()
+    let pDist=0, pMid=null
+    const pDistFn=()=>{const [a,b]=ptrs.values();return b?Math.hypot(a.x-b.x,a.y-b.y):0}
+    const pMidFn=()=>{const [a,b]=ptrs.values();return b?{x:(a.x+b.x)/2,y:(a.y+b.y)/2}:null}
     map.onpointerdown=e=>{
-      if(e.target.closest('a,button')||e.button!==0)return
-      map.setPointerCapture(e.pointerId)
-      drag={x:e.clientX,y:e.clientY,cx:centre.x,cy:centre.y}
+      if(e.target.closest('a,button')||(e.pointerType==='mouse'&&e.button!==0))return
+      try{map.setPointerCapture(e.pointerId)}catch{}
+      ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY})
+      if(ptrs.size===2){pDist=pDistFn();pMid=pMidFn()}
     }
     map.onpointermove=e=>{
-      if(drag)move(drag.cx+(drag.x-e.clientX)/scaleX,drag.cy+(drag.y-e.clientY)/scaleY)
+      const prev=ptrs.get(e.pointerId)
+      if(!prev)return
+      ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY})
+      if(ptrs.size===2){
+        const d=pDistFn(), m=pMidFn()
+        if(pMid&&m){
+          centre.x=Math.max(-180,Math.min(180,centre.x+(pMid.x-m.x)/scaleX))
+          centre.y=Math.max(-85,Math.min(85,centre.y+(pMid.y-m.y)/scaleY))
+        }
+        if(pDist>0&&d>0){
+          zoom=Math.max(1,Math.min(8,zoom*(d/pDist)))
+        }
+        pDist=d;pMid=m;draw()
+        return
+      }
+      move(centre.x+(prev.x-e.clientX)/scaleX,centre.y+(prev.y-e.clientY)/scaleY)
     }
-    map.onlostpointercapture=()=>drag=null
+    const endMapPtr=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2){pDist=0;pMid=null}}
+    map.onpointerup=map.onpointercancel=map.onlostpointercapture=endMapPtr
+    map.addEventListener('touchmove',e=>{if(e.touches.length>=2)e.preventDefault()},{passive:false})
+    map.addEventListener('gesturestart',e=>e.preventDefault())
+    map.addEventListener('gesturechange',e=>e.preventDefault())
+    map.addEventListener('wheel',e=>{
+      if(!e.ctrlKey)return
+      e.preventDefault()
+      zoom=Math.max(1,Math.min(8,zoom*Math.exp(-e.deltaY*0.0025)))
+      draw()
+    },{passive:false})
     selectRegion()
     this.resize=new ResizeObserver(draw)
     this.resize.observe(map)

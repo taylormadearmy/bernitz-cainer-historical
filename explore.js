@@ -206,11 +206,43 @@ function chartControls(chart){
  }
  next.onclick=()=>{if(hits.length){index=(index+1)%hits.length;select()}}
  input.onkeydown=e=>{if(e.key==='Enter')next.click()}
- function scale(x){
-  zoom=Math.max(.4,Math.min(1.6,x))
+ function scale(x,focusX,focusY){
+  const prev=zoom
+  zoom=Math.max(.35,Math.min(2,x))
   root.style.zoom=zoom
-  center(hits[index]||nodes[0])
+  if(focusX!=null&&focusY!=null&&prev>0){
+   const k=zoom/prev
+   chart.scrollLeft=(chart.scrollLeft+focusX)*k-focusX
+   chart.scrollTop=(chart.scrollTop+focusY)*k-focusY
+  }else center(hits[index]||nodes[0])
  }
+ // Two-finger pinch-to-zoom on ancestor/descendant charts (touch + pointer)
+ chart.style.touchAction='pan-x pan-y'
+ let pDist=0
+ const tDist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY)
+ chart.addEventListener('touchstart',e=>{
+  if(e.touches.length===2)pDist=tDist(e.touches)
+ },{passive:true})
+ chart.addEventListener('touchmove',e=>{
+  if(e.touches.length===2){
+   e.preventDefault()
+   const d=tDist(e.touches),r=chart.getBoundingClientRect()
+   const mx=(e.touches[0].clientX+e.touches[1].clientX)/2-r.left
+   const my=(e.touches[0].clientY+e.touches[1].clientY)/2-r.top
+   if(pDist>0&&d>0)scale(zoom*(d/pDist),mx,my)
+   pDist=d
+  }
+ },{passive:false})
+ chart.addEventListener('touchend',e=>{if(e.touches.length<2)pDist=0})
+ chart.addEventListener('touchcancel',()=>{pDist=0})
+ chart.addEventListener('gesturestart',e=>e.preventDefault())
+ chart.addEventListener('gesturechange',e=>e.preventDefault())
+ chart.addEventListener('wheel',e=>{
+  if(!e.ctrlKey)return
+  e.preventDefault()
+  const r=chart.getBoundingClientRect()
+  scale(zoom*Math.exp(-e.deltaY*.0025),e.clientX-r.left,e.clientY-r.top)
+ },{passive:false})
  panel.querySelector('[data-minus]').onclick=()=>scale(zoom-.2)
  panel.querySelector('[data-plus]').onclick=()=>scale(zoom+.2)
  panel.querySelector('[data-reset]').onclick=()=>{

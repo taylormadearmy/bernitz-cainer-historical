@@ -452,38 +452,51 @@
   }
 
   const dist=()=>{const [a,b]=pointers.values();return b?Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY):0}
+  const midPt=()=>{const [a,b]=pointers.values();return b?{x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2}:null}
+  let pinchMid=null, wasPinch=false
   stage.onpointerdown=e=>{
-   if(e.button!==0)return
-   if(!pointers.size){dragged=false;travel=0}
-   pointers.set(e.pointerId,e)
-   pinchDist=dist()
-   stage.setPointerCapture(e.pointerId)
+   if(e.pointerType==='mouse'&&e.button!==0)return
+   if(!pointers.size){dragged=false;travel=0;wasPinch=false}
+   pointers.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY})
+   if(pointers.size===2){pinchDist=dist();pinchMid=midPt();wasPinch=true;dragged=true}
+   try{stage.setPointerCapture(e.pointerId)}catch{}
   }
   stage.onpointermove=e=>{
    const prev=pointers.get(e.pointerId)
    if(!prev){
-    const h=hitTest(e.clientX,e.clientY)
-    if(h!==hovered){hovered=h;stage.style.cursor=h?'pointer':'grab';draw()}
+    if(e.pointerType==='mouse'){
+     const h=hitTest(e.clientX,e.clientY)
+     if(h!==hovered){hovered=h;stage.style.cursor=h?'pointer':'grab';draw()}
+    }
     return
    }
-   pointers.set(e.pointerId,e)
+   pointers.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY})
+   if(pointers.size===2){
+    const r=canvas.getBoundingClientRect(), d=dist(), m=midPt()
+    if(pinchMid&&m){tx+=m.x-pinchMid.x;ty+=m.y-pinchMid.y}
+    if(pinchDist>0&&d>0&&m)zoomAt(d/pinchDist,m.x-r.left,m.y-r.top)
+    else draw()
+    pinchDist=d;pinchMid=m
+    return
+   }
+   if(wasPinch)return
    travel+=Math.abs(e.clientX-prev.clientX)+Math.abs(e.clientY-prev.clientY)
    dragged=travel>5
    if(!dragged)return
-   if(pointers.size===2){
-    const [a,b]=pointers.values(), r=canvas.getBoundingClientRect(), d=dist()
-    if(pinchDist>0)zoomAt(d/pinchDist,(a.clientX+b.clientX)/2-r.left,(a.clientY+b.clientY)/2-r.top)
-    pinchDist=d
-   }else{tx+=e.clientX-prev.clientX;ty+=e.clientY-prev.clientY;draw()}
+   tx+=e.clientX-prev.clientX;ty+=e.clientY-prev.clientY;draw()
   }
   stage.onpointerup=e=>{
    pointers.delete(e.pointerId)
-   if(!dragged){
+   if(pointers.size<2){pinchDist=0;pinchMid=null}
+   if(!pointers.size&&!dragged&&!wasPinch){
     const h=hitTest(e.clientX,e.clientY)
     if(h)selectPerson(h,z<0.45)
    }
   }
-  stage.onpointercancel=e=>pointers.delete(e.pointerId)
+  stage.onpointercancel=e=>{pointers.delete(e.pointerId);if(pointers.size<2){pinchDist=0;pinchMid=null}}
+  stage.addEventListener('touchmove',e=>{if(e.touches.length>=2)e.preventDefault()},{passive:false})
+  stage.addEventListener('gesturestart',e=>e.preventDefault())
+  stage.addEventListener('gesturechange',e=>e.preventDefault())
   stage.onwheel=e=>{
    e.preventDefault()
    const r=canvas.getBoundingClientRect()
