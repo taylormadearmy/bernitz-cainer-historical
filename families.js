@@ -58,7 +58,7 @@ function familyNavigation(){
  }
  document.querySelector('#familyTotal').textContent=all.length.toLocaleString('en-GB')+' people'
  const tools=document.querySelector('#familyTools')
- tools.innerHTML=href('whole','Whole tree')+href('people','Directory')+href('desk','Research desk')+(family==='bernitz'?'':'<a href="cainer/index.html#evidence">Cainer records</a>')
+ tools.innerHTML=family==='cainer'?'<a href="cainer/index.html#evidence">Cainer records ↗</a>':''
 }
 
 function evidencePath(id){

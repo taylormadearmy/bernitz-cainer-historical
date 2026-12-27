@@ -67,7 +67,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
 footer .wrap{padding:30px 0;flex-wrap:wrap}
 .intro{max-width:680px;color:var(--muted);font-size:18px}
 .chips{gap:7px;margin:14px 0 24px}
-.chip{border:1px solid #d3d5c8;display:inline-block;font-size:14px;padding:6px 13px;border-radius:30px;background:#fffdf8}
+.chip{border:1px solid #d3d5c8;display:inline-flex;align-items:center;min-height:38px;font-size:14px;padding:7px 14px;border-radius:30px;background:#fffdf8}
 .chip:hover,.chip.active{color:white;background:var(--green)}
 .tree,.spread,.reading,.mapped{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(320px,1fr);gap:40px;margin-top:25px;align-items:start}
 .graph{padding:30px 20px;border:1px solid var(--line);border-radius:10px;background:radial-gradient(#183d311c 1px,transparent 1px) 0 0/15px 15px,#efefe6;text-align:center}
@@ -81,6 +81,10 @@ footer .wrap{padding:30px 0;flex-wrap:wrap}
 .focus:first-child:before,.focus:last-child:after{display:none}
 .generation+.generation{border-top:1px solid var(--line);padding-top:22px;margin-top:22px}
 aside{border-left:1px solid var(--line);padding-left:30px}
+.profile-head-pic{max-width:160px;margin-bottom:14px}
+.profile-head-pic img{border-radius:10px;max-height:180px}
+.vitals-line{font-size:16px;color:var(--green);margin-bottom:12px}
+.profile-sources{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
 aside h2{font-size:34px;margin:12px 0}
 aside .link{margin-bottom:20px}
 select,input{padding:12px;background:#fffdf8;border:1px solid var(--line);border-radius:5px;min-width:0;width:100%;margin:10px 0}
@@ -123,7 +127,7 @@ dialog .row button{font-size:32px;line-height:1}
 .wrap{width:92%}nav{gap:16px}#find kbd{display:none}.welcome h1{font-size:6.4vw}.btn{padding:12px 15px}.welcome p{font-size:16px}.albumfoot a{font-size:14px}.albumfoot>div{gap:10px}.brand{font-size:20px}.heroInner{grid-template-columns:47% 53%}
 }
 @media(max-width:900px){
-.top{flex-wrap:wrap;height:auto;gap:6px;padding-top:14px}nav{order:3;width:100%;overflow:auto;gap:24px}nav a{padding:12px 0}.heroInner,.tree,.spread,.reading,.mapped{grid-template-columns:1fr}.heroInner{gap:34px;padding:40px 0}.welcome{padding:0}.welcome h1{font-size:clamp(54px,11vw,83px)}.cards,.gallery{grid-template-columns:1fr 1fr}.welcome p{max-width:540px}.wrap{width:90%}aside{border:none;padding:0}.spread>div:first-child{display:flex;gap:10px;overflow:auto}.spread .photo{min-width:85%}.map{position:static}.row{flex-wrap:wrap}dialog .row{flex-wrap:nowrap}.tree{gap:25px}.heroimg img{aspect-ratio:1.6}.heroimg{padding:5px}
+.top{flex-wrap:wrap;height:auto;gap:6px;padding-top:14px}nav{order:3;width:100%;overflow:visible;gap:14px}nav a{padding:12px 0}.heroInner,.tree,.spread,.reading,.mapped{grid-template-columns:1fr}.tree aside{order:-1}.heroInner{gap:34px;padding:40px 0}.welcome{padding:0}.welcome h1{font-size:clamp(54px,11vw,83px)}.cards,.gallery{grid-template-columns:1fr 1fr}.welcome p{max-width:540px}.wrap{width:90%}aside{border:none;padding:0}.spread>div:first-child{display:flex;gap:10px;overflow:auto}.spread .photo{min-width:85%}.map{position:static}.row{flex-wrap:wrap}dialog .row{flex-wrap:nowrap}.tree{gap:25px}.heroimg img{aspect-ratio:1.6}.heroimg{padding:5px}
 }
 @media(max-width:550px){
 .brand i{font-size:14px}#oak{width:42px;height:42px}#find{padding:8px 12px;font-size:13px}.welcome .label{font-size:10px;letter-spacing:1.4px}.welcome h1{margin:18px 0}.welcome p{margin-bottom:24px}.actions{gap:8px}.btn{font-size:13px;padding:12px;gap:7px}.albumfoot b{display:none}.arrows button{width:32px;height:32px}.cards,.gallery{gap:24px 12px}.card h3{font-size:20px}.cover{aspect-ratio:1.14}.cover span{bottom:6px;left:6px;font-size:10px}.label{font-size:10px;letter-spacing:1.4px}.card .label{margin-top:12px}.hits{grid-template-columns:1fr}.node{min-width:0}.nodes{gap:6px}.graph{padding:18px 8px}.generation .node{font-size:15px;flex:1 1 42%;padding:9px}.generation .node i,.generation .node img{display:none}.link{font-size:13px}.spread p,.notes p,.text{font-size:18px}.block{padding-top:32px}.top{gap:3px}.albumfoot{margin-top:12px}

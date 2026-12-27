@@ -48,7 +48,21 @@ main details>summary{cursor:pointer;padding:10px 0}
 .ped .twig{position:absolute;left:207px;background:var(--paper);border:1px solid #92845f;border-radius:50%;width:28px;height:28px;z-index:1;line-height:1}
 .ped ul[hidden]{display:none}
 .ped .foundPerson{outline:4px solid #c17a22;outline-offset:1px}
-@media(max-width:620px){
-.top nav{display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr;gap:0 5px;text-align:center;font-size:clamp(12px,3.4vw,14px)}
-.top nav a{padding:9px 0}
+.nav-more{position:relative}
+.nav-more>summary{list-style:none;cursor:pointer;padding:10px 4px;font:inherit;font-weight:500;display:inline-flex;align-items:center;min-height:44px}
+.nav-more>summary::-webkit-details-marker{display:none}
+.nav-more.selected>summary{color:var(--green);border-bottom:2px solid #ac8141}
+.nav-drop{position:absolute;right:0;top:calc(100% + 4px);min-width:210px;background:#fffdf8;border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 12px 28px #112f271f;z-index:60;display:flex;flex-direction:column;gap:2px}
+.nav-drop a{padding:10px 12px;border-radius:8px;font-size:14px;color:var(--green);min-height:42px;display:flex;align-items:center}
+.nav-drop a:hover,.nav-drop a.active{background:#ece7d8}
+.sub-more,.more-tools{position:relative;display:inline-block}
+.sub-more>summary,.more-tools>summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:7px 14px;border-radius:30px;border:1px solid #d3d5c8;background:#fffdf8;font-size:14px;font-weight:500;color:var(--green)}
+.sub-more>summary::-webkit-details-marker,.more-tools>summary::-webkit-details-marker{display:none}
+.sub-more .nav-drop,.more-tools .nav-drop{left:0;right:auto;min-width:220px}
+.more-tools .nav-drop button{width:100%;text-align:left;padding:10px 12px;border-radius:8px;font-size:14px;color:var(--green);min-height:42px;display:flex;align-items:center}
+.more-tools .nav-drop button:hover{background:#ece7d8}
+@media(max-width:680px){
+.top nav{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:2px;overflow:visible;font-size:clamp(11.5px,3.2vw,13.5px);padding-bottom:4px}
+.top nav>a,.nav-more>summary{padding:10px 3px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+.nav-more .nav-drop,.sub-more .nav-drop,.more-tools .nav-drop{position:fixed;left:16px;right:16px;top:auto;margin-top:6px;min-width:0;max-width:none;width:auto;box-shadow:0 16px 36px #112f2738;border-color:#c9c4b0}
 }

@@ -13,7 +13,8 @@ for(let j=0;j<3;j++)for(let i=0;i<9+j*4;i++){
 }
 $('#oak').innerHTML=oak
 $('#find').innerHTML=icon('search')+'<span>Search</span><kbd>/</kbd>'
-const tabs={discover:'Explore',tree:'Tree',relations:'Relationships',atlas:'Map',timeline:'Timeline',stories:'Stories',memorial:'Memorial',library:'Library',research:'Research'}
+const tabs={home:'Home',tree:'Tree',relations:'Relations',stories:'Stories',library:'Archive'}
+const moreTabs=[['memorial','Holocaust Memorial'],['atlas','Map & places'],['timeline','Timeline'],['photos','Photographs'],['documents','Original documents'],['research','Research & notes'],['discover','All tools']]
 const href=(url,content,c='')=>'<a class="'+c+'" href="#'+esc(url)+'">'+content+'</a>'
 const small=s=>'<div class="label">'+s+'</div>'
 const heading=(label,title,desc='')=>small(label)+'<h1>'+esc(title)+'</h1>'+(desc?'<p class="intro">'+esc(desc)+'</p>':'')
@@ -343,10 +344,10 @@ function showSlide(){
 function cards(count=stories.length){return '<div class="cards">'+stories.map((s,i)=>[s,i]).filter(([s])=>familyStory(s)).slice(0,count).map(([[title,img,year,family],i])=>href('story/'+i,'<div class="cover"><img src="'+(img.startsWith('ev:')?evidencePath(img):'private/images/'+img+'.jpg')+'" alt=""><span>'+year+'</span></div>'+small(family)+'<h3>'+title+' '+icon('arrow')+'</h3>','card')).join('')+'</div>'}
 function home(){
  if(family==='cainer'){
-  main.innerHTML='<section class="hero"><div class="wrap heroInner"><div class="welcome">'+small('Botoșani · Leeds · Manchester')+'<h1>The Cainer<br><em>Family Archive</em></h1><p>Follow the Kanner, Gross, Gilbert, Goldman and Taylor families through generations.</p><div class="actions">'+href('whole/lee','View whole tree','btn gold')+href('tree/lee','Open Lee’s profile','btn ghost')+'</div></div><div id="album">'+photo('ev:Kanner-Solomon-1912.png','heroimg')+'<p>Solomon Kanner · Blackley, 1912</p></div></div></section>'+exploreHome()+'<section class="wrap block"><h2>Family stories</h2>'+cards()+'</section>'
+  main.innerHTML='<section class="hero"><div class="wrap heroInner"><div class="welcome">'+small('Botoșani · Leeds · Manchester')+'<h1>The Cainer<br><em>Family Archive</em></h1><p>Follow the Kanner, Gross, Gilbert, Goldman and Taylor families through generations.</p><div class="actions"><button class="btn gold" data-directory>'+icon('search')+'Find someone in the family</button>'+href('tree/lee',icon('tree')+'Browse the tree','btn ghost')+href('relations','How are we related?','btn ghost')+'</div></div><div id="album">'+photo('ev:Kanner-Solomon-1912.png','heroimg')+'<p>Solomon Kanner · Blackley, 1912</p></div></div></section>'+exploreHome()+'<section class="wrap block"><h2>Family stories</h2>'+cards()+'<p style="margin-top:28px">'+href('discover','Explore all archive tools ↗','link')+'</p></section>'
   return
  }
- main.innerHTML='<section class="hero"><div class="wrap heroInner"><div class="welcome">'+small('The research of Charles Bernitz')+'<h1>'+esc(familyNames[family])+'<br><em>Family Archive</em></h1><p>Follow family connections from Europe to Britain, South Africa and beyond.</p><div class="actions">'+href('tree/charles',icon('tree')+'Explore the tree','btn gold')+href('relations',icon('tree')+'How are we related?','btn ghost')+'</div></div><div id="album"></div></div></section><section class="wrap block"><div class="row"><h2>Family stories</h2>'+href('stories','All stories '+icon('right'),'link')+'</div>'+cards(4)+'</section>'
+ main.innerHTML='<section class="hero"><div class="wrap heroInner"><div class="welcome">'+small('The research of Charles Bernitz')+'<h1>'+esc(familyNames[family])+'<br><em>Family Archive</em></h1><p>Follow family connections from Europe to Britain, South Africa and beyond.</p><div class="actions"><button class="btn gold" data-directory>'+icon('search')+'Find someone in the family</button>'+href('tree/charles',icon('tree')+'Browse the tree','btn ghost')+href('relations','How are we related?','btn ghost')+'</div></div><div id="album"></div></div></section><section class="wrap block"><div class="row"><h2>Family stories</h2>'+href('stories','All stories '+icon('right'),'link')+'</div>'+cards(4)+'<p style="margin-top:28px">'+href('discover','Explore all archive tools ↗','link')+'</p></section>'
  showSlide()
  main.querySelector(".hero").insertAdjacentHTML("afterend",exploreHome())
 }
@@ -380,16 +381,23 @@ const node=(k,s='')=>href('tree/'+k,(portraits[k]?thumb(portraits[k]+'.jpg'):'<i
 let target=getVisitor()
 window.treeNav=(mode,id)=>{
  const k=(id&&P[id]&&inFamily(id))?id:familyRoot
- const items=[
-  ['tree','tree/'+k,'Profile & family'],
-  ['whole','whole/'+k,'Whole tree'],
-  ['universe','universe/'+k,'Branch explorer'],
-  ['ancestors','ancestors/'+k,'Printable chart'],
+ const primary=[
+  ['tree','tree/'+k,'Profile'],
+  ['whole','whole/'+k,'Full tree'],
   ['people','people','Directory']
  ]
- if(family!=='bernitz')items.push(['progress','progress','Lee’s ancestors'])
- const active=mode==='descendants'?'ancestors':mode
- return '<nav class="tree-nav" aria-label="Family tree views">'+items.map(([m,u,l])=>'<a href="#'+esc(u)+'"'+(m===active?' aria-current="page"':'')+'>'+esc(l)+'</a>').join('')+'</nav>'
+ const extra=[
+  ['universe','universe/'+k,'Branch explorer'],
+  ['ancestors','ancestors/'+k,'Ancestors chart'],
+  ['descendants','descendants/'+k,'Descendants chart']
+ ]
+ if(family!=='bernitz')extra.push(['progress','progress','Lee’s ancestors'])
+ const inExtra=extra.some(([m])=>m===mode)
+ return '<nav class="tree-nav" aria-label="Family tree views">'+
+  primary.map(([m,u,l])=>'<a href="#'+esc(u)+'"'+(m===mode?' aria-current="page"':'')+'>'+esc(l)+'</a>').join('')+
+  '<details class="sub-more'+(inExtra?' active':'')+'"><summary>More ▾</summary><div class="nav-drop">'+
+  extra.map(([m,u,l])=>'<a href="#'+esc(u)+'"'+(m===mode?' class="active"':'')+'>'+esc(l)+'</a>').join('')+
+  '</div></details></nav>'
 }
 function subNav(group,active){
  const menus={
@@ -406,14 +414,27 @@ function tree(k=familyRoot){
  rememberPerson(k)
  const p=P[k],row=(keys,title)=>keys.length?'<div class="generation">'+small(title)+'<div class="nodes">'+keys.map(x=>node(x)).join('')+'</div></div>':''
  const rich=(typeof bioContextStrips==='function'?bioContextStrips(k):'')+(typeof bioPhotos==='function'?bioPhotos(p):'')+(typeof bioMediaAndArticles==='function'?bioMediaAndArticles(k):'')+(typeof bioBookExcerpts==='function'?bioBookExcerpts(p):'')
- return treeNav('tree',k)+'<div class="row">'+heading('Family tree · '+all.length+' people',p.name)+'<button class="btn" data-directory>'+icon('search')+'Find a relative</button></div>'+personTools(k)+'<div class="tree"><div class="graph"><div class="actions">'+href('whole/'+k,'Whole tree','btn')+href('universe/'+k,'Branch explorer','btn')+href('ancestors/'+k,'Ancestors','btn')+href('descendants/'+k,'Descendants','btn')+'</div>'+row(p.parents,'Parents')+'<div class="nodes focus">'+node(k,'Selected person')+'</div>'+row(p.children,'Children')+row(p.spouses,'Spouses')+(p.siblings.length?'<div class="generation">'+small('Siblings')+'<div class="nodes">'+p.siblings.map(x=>node(x,p.parents.length==2&&P[x].parents.length==2&&P[x].parents.filter(a=>p.parents.includes(a)).length==1?'Half-sibling':'')).join('')+'</div></div>':'')+'</div><aside>' +small('Family record')+'<h2>'+esc(p.name)+'</h2>'+(p.sex?small(p.sex==='F'?'Female':'Male'):'')+(p.birth?'<p>Born '+date(p.birth)+'</p>':'')+'<p>'+esc(p.note)+'</p>'+(p.death?'<p>Died '+date(p.death)+'</p>':'')+candidateLinks(k)+small('Connection to')+'<select id="target" aria-label="Find connection to">'+[...all].sort((a,b)=>a.name.localeCompare(b.name)).map(x=>'<option value="'+x.id+'" '+(target==x.id?'selected':'')+'>'+esc(x.name+' '+x.birth.slice(0,4))+'</option>').join('')+'</select><div id="path">'+route(k,target)+common(k,target)+'</div>'+stories.map((story,i)=>list(story[4]).includes(k)?'<p>'+href('story/'+i,esc(story[0])+' '+icon('arrow'),'link')+'</p>':'').join('')+small('Sources')+chips(p.refs)+'<button class="link" data-look="'+esc(p.name.split(' ')[0]+' '+p.name.split(' ').at(-1))+'">Search the books '+icon('search')+'</button>'+events.filter(e=>list(e[5]).includes(k)).map(e=>'<p>'+date(e[0])+' · '+e[4]+' '+source(e[6])+'</p>').join('')+'</aside></div>'+(rich?'<section class="tree-rich ds-prose" aria-label="Photographs, book passages and research">'+rich+'</section>':'')
+ const t=P[target]?target:getVisitor()
+ const vitals=[p.birth?'Born '+date(p.birth):'',p.death?'Died '+date(p.death):''].filter(Boolean).join(' · ')
+ const facePic=portraits[k]&&media[portraits[k]+'.jpg']?'<div class="profile-head-pic">'+photo(portraits[k]+'.jpg')+'</div>':''
+ const relBlock=(t&&t!==k&&P[t])?small('Connection to '+esc(P[t].name))+'<div id="path">'+route(k,t)+common(k,t)+'</div><p>'+href('relations/'+k+'/'+t,'Compare with someone else ↗','chip')+'</p>':''
+ return treeNav('tree',k)+'<div class="row">'+heading('Family profile',p.name)+'<button class="btn" data-directory>'+icon('search')+'Find a relative</button></div>'+personTools(k)+'<div class="tree"><div class="graph">'+row(p.parents,'Parents')+'<div class="nodes focus">'+node(k,'Selected person')+'</div>'+row(p.children,'Children')+row(p.spouses,'Spouses')+(p.siblings.length?'<div class="generation">'+small('Siblings')+'<div class="nodes">'+p.siblings.map(x=>node(x,p.parents.length==2&&P[x].parents.length==2&&P[x].parents.filter(a=>p.parents.includes(a)).length==1?'Half-sibling':'')).join('')+'</div></div>':'')+'</div><aside>'+facePic+(vitals?'<p class="vitals-line"><strong>'+esc(vitals)+'</strong>'+(p.sex?' · '+(p.sex==='F'?'Female':'Male'):'')+'</p>':'')+(p.note?'<p>'+esc(p.note)+'</p>':'')+candidateLinks(k)+relBlock+stories.map((story,i)=>list(story[4]).includes(k)?'<p>'+href('story/'+i,esc(story[0])+' '+icon('arrow'),'link')+'</p>':'').join('')+'<details class="profile-sources"><summary>Sources &amp; timeline ('+p.refs.length+')</summary>'+chips(p.refs)+'<button class="link" data-look="'+esc(p.name.split(' ')[0]+' '+p.name.split(' ').at(-1))+'">Search the books '+icon('search')+'</button>'+events.filter(e=>list(e[5]).includes(k)).map(e=>'<p>'+date(e[0])+' · '+e[4]+' '+source(e[6])+'</p>').join('')+'</details></aside></div>'+(rich?'<section class="tree-rich ds-prose" aria-label="Photographs, book passages and research">'+rich+'</section>':'')
 }
 const byBook=Object.fromEntries(Object.keys(books).map(c=>[c,pages.filter(p=>p.id[0]==c)]))
 const pageText=p=>p.text||p.images.map(x=>ocr[x]).join(' ')
 const label=p=>p.src=='Additional media'?'Additional media':p.src.startsWith('Paragraph')?p.src:+p.id.slice(1)>=1000?p.src.split('/').at(-1):({B:'Section ',M:'Section ',G:'Leaf '}[p.id[0]]||'Page ')+Number(p.id.slice(1))
 const preview=p=>pageText(p).replace(/^The (Abelsohn and Chasan Family History|Blum and Goldschmidt Family History|History of Two Cohen Families)\s*\d*/,'').trim().slice(0,90)||'Illustration or divider'
 function library(){
- return heading('Charles Bernitz · Original sources','Library','Four family histories, supporting notes and alternate editions. Choose a volume to read or search across the entire archive.')+'<div class="actions"><button class="btn" data-look="">'+icon('search')+'Search all sources</button>'+href('gallery','Browse images','btn')+'</div><div class="cards">'+Object.keys(books).map((c,i)=>href('read/'+byBook[c][0].id,'<div class="cover">'+thumb(['B77','A48','C18','G33','G19','B69','G57','A29','G61'][i]+'.jpg')+'</div>'+small(files[c].file.split('.').at(-1)+' · '+byBook[c].length+' entries')+'<h3>'+books[c]+'</h3>','card')).join('')+'</div>'
+ const covers={B:'B77',A:'A48',C:'C18',G:'G33',R:'G19',M:'B69',X:'G57',Y:'A29',Z:'G61'}
+ const bookCard=c=>byBook[c]?.length?href('read/'+byBook[c][0].id,'<div class="cover">'+(media[covers[c]+'.jpg']?thumb(covers[c]+'.jpg'):'')+'</div>'+small((files[c]?.file?.split('.').at(-1)||'book')+' · '+byBook[c].length+' pages')+'<h3>'+books[c]+'</h3>','card'):''
+ const mainBooks=['B','A','C','G','R'].filter(c=>byBook[c]?.length)
+ const altBooks=['M','X','Y','Z'].filter(c=>byBook[c]?.length)
+ return heading('Collection','Archive','Books, photographs, original documents, and research notebooks in one place.')+
+  '<div class="gateways" style="margin-bottom:28px">'+
+  [['photos','Photographs','Curated family album'],['gallery','Book scans','All images from the books'],['documents','Original documents','Side-by-side scans & transcripts'],['research','Research & notes','Notebooks & investigations']].map(([u,t,c])=>href(u,'<span>'+small(c)+'<strong>'+t+'</strong></span>'+icon('arrow'))).join('')+
+  '</div><div class="row"><h2>Charles Bernitz’s Books</h2><button class="btn" data-look="">'+icon('search')+'Search all books</button></div>'+
+  (mainBooks.length?'<div class="cards">'+mainBooks.map(bookCard).join('')+'</div>':'<p class="intro">Book manuscripts are included in the private family edition. Explore the public photographs, documents, and historical research notebooks above.</p>')+
+  (altBooks.length?'<details style="margin-top:26px"><summary>Earlier &amp; alternate editions ('+altBooks.length+' files)</summary><div class="cards">'+altBooks.map(bookCard).join('')+'</div></details>':'')
 }
 function readingUpdate(id){
  if(['G30','G32','X35','Z33'].includes(id))return '<aside class="ds-card"><p>Julia and Max notified Eschwege of their move to Johannesburg in February 1940.</p>'+href('research/Meyberg','How Hanna helped her parents leave','link')+'</aside>'
@@ -557,7 +578,7 @@ function research(){
  if(Object.hasOwn(sourceKeys,key))for(const p of Object.values(P))if(p.refs.some(r=>sourceKeys[key].includes(r)))connected.add(p.id)
  const profiles=Array.from(connected).sort((a,b)=>P[a].name.localeCompare(P[b].name)).map(k=>href('bio/'+k,esc(P[k].name)+(P[k].birth?' ('+esc(P[k].birth.slice(0,4))+')':''),'chip'))
  const index=profiles.length?'<details class="research-people"><summary>Explore '+profiles.length+' linked profiles</summary><div class="chips">'+profiles.join(' ')+'</div></details>':''
- return heading('Research notebook','Findings & sources') +'<div class="ds-bar"><a class="btn" href="research/Source-library.html">Offline source library</a>'+href('desk','Research desk','btn')+href('questions','Charles’s questions','chip')+href('cases','Investigations','btn')+href('ask','Ask the archive','btn')+href('research/Investigation-log','Research log','btn')+'</div>'+contents+index+(key==='Research-roadmap'?westParkComparison():'')+notebook()+'<details><summary>Featured stories and downloads</summary><div class="actions">'+href('story/13',stories[13][0],'btn')+href('story/14',stories[14][0],'btn')+href('story/10',stories[10][0],'btn')+href('story/8','Rosel at Merwedeplein','btn')+'<a class="btn" download href="research/Image-review.csv" >Image reviews ↓</a><a class="btn" download href="research/Tree.json">Tree data (JSON)</a><a class="btn" download href="private/archive.json">Book text (JSON)</a><a class="btn" download href="private/transcripts.json">OCR text (JSON)</a><a class="btn" download href="research/Tree.csv">Download tree · CSV ↓</a><a class="btn" download href="private/dates.csv">Year mentions ↓</a><a class="btn" download href="private/phrases.csv">Name candidates ↓</a></div></details><article class="notes"><p>'+all.length+' profiles · Local family copy. Candidate phrases and year mentions are unverified extracts including duplicates and OCR errors.</p>'+(Object.hasOwn(report,key)?[report[key]]:Object.values(report).reverse()).map(s=>s.split(/\r?\n/).map(l=>l.startsWith('[Scan of ') && l.includes('../private/evidence/source-')?'<figure style="margin:1rem 0"><a href="'+esc(l.split('](../')[1].slice(0,-1))+'" target="_blank" rel="noreferrer"><img style="width:100%;height:auto" src="'+esc(l.split('](../')[1].slice(0,-1))+'" alt="'+esc(l.slice(1,l.indexOf(']')))+'"></a><figcaption>'+md(l)+'</figcaption></figure>':l.startsWith('#')?'<h2>'+md(l.replace(/^#+ /,''))+'</h2>':l.startsWith('|---')?'':l?'<p>'+md(l)+'</p>':'').join('')).join('')+'</article>'
+ return heading('Research notebook','Findings & sources') +'<div class="chips"><a class="chip" href="research/Source-library.html">Offline source library ↗</a>'+href('ask','Ask the archive','chip')+href('research/Investigation-log','Research log','chip')+'</div>'+contents+index+(key==='Research-roadmap'?westParkComparison():'')+notebook()+'<details><summary>Featured stories and downloads</summary><div class="actions">'+href('story/13',stories[13][0],'btn')+href('story/14',stories[14][0],'btn')+href('story/10',stories[10][0],'btn')+href('story/8','Rosel at Merwedeplein','btn')+'<a class="btn" download href="research/Image-review.csv" >Image reviews ↓</a><a class="btn" download href="research/Tree.json">Tree data (JSON)</a><a class="btn" download href="private/archive.json">Book text (JSON)</a><a class="btn" download href="private/transcripts.json">OCR text (JSON)</a><a class="btn" download href="research/Tree.csv">Download tree · CSV ↓</a><a class="btn" download href="private/dates.csv">Year mentions ↓</a><a class="btn" download href="private/phrases.csv">Name candidates ↓</a></div></details><article class="notes"><p>'+all.length+' profiles · Local family copy. Candidate phrases and year mentions are unverified extracts including duplicates and OCR errors.</p>'+(Object.hasOwn(report,key)?[report[key]]:Object.values(report).reverse()).map(s=>s.split(/\r?\n/).map(l=>l.startsWith('[Scan of ') && l.includes('../private/evidence/source-')?'<figure style="margin:1rem 0"><a href="'+esc(l.split('](../')[1].slice(0,-1))+'" target="_blank" rel="noreferrer"><img style="width:100%;height:auto" src="'+esc(l.split('](../')[1].slice(0,-1))+'" alt="'+esc(l.slice(1,l.indexOf(']')))+'"></a><figcaption>'+md(l)+'</figcaption></figure>':l.startsWith('#')?'<h2>'+md(l.replace(/^#+ /,''))+'</h2>':l.startsWith('|---')?'':l?'<p>'+md(l)+'</p>':'').join('')).join('')+'</article>'
 }
 let section,key,dir=false
 window.combinedArchive=true
@@ -570,9 +591,12 @@ function render(){
  if(family!=='both'&&key&&P[key]&&!inFamily(key)&&['bio','book','tree','whole','universe','relations','ancestors','descendants','desk'].includes(section)){
   location.replace(familyURL('both',location.hash));return
  }
- const tab=({home:'discover',whole:'tree',universe:'tree',progress:'tree',bio:'tree',people:'tree',ancestors:'tree',descendants:'tree',journeys:'atlas',year:'timeline',stats:'timeline',records:'timeline',photos:'discover',contribute:'discover',book:'discover',ask:'discover',quiz:'discover',cases:'research',desk:'research',questions:'research',source:'research',documents:'research',story:'stories',read:'library',gallery:'library'})[section]||section
- $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>href(k,v,k==tab?'selected':'')).join('')
- document.title=(tabs[tab]||'Home')+' · Bernitz Family Archive'
+ const tab=({home:'home',whole:'tree',universe:'tree',progress:'tree',bio:'tree',people:'tree',ancestors:'tree',descendants:'tree',journeys:'atlas',year:'timeline',stats:'timeline',records:'timeline',photos:'library',contribute:'discover',book:'discover',ask:'discover',quiz:'discover',cases:'research',desk:'research',questions:'research',source:'research',documents:'library',story:'stories',read:'library',gallery:'library'})[section]||section
+ const inMore=moreTabs.some(([k])=>k===tab)
+ $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>href(k,v,k==tab?'selected':'')).join('')+
+  '<details class="nav-more'+(inMore?' selected':'')+'"><summary>More ▾</summary><div class="nav-drop">'+
+  moreTabs.map(([k,v])=>href(k,v,k===tab?'active':'')).join('')+'</div></details>'
+ document.title=(tabs[tab]||moreTabs.find(([k])=>k===tab)?.[1]||'Home')+' · Bernitz Family Archive'
  if(section=='home')home()
  else {
   const views={progress:()=>treeNav('progress','lee')+progress().replaceAll('href="evidence/','href="cainer/evidence/').replaceAll('href="#research"','href="#research/Cainer'),source:()=>subNav('research','source')+savedSource(key),desk:()=>subNav('research','desk')+researchDesk(key),questions:()=>subNav('research','questions')+window.questionIndex(),discover,whole:()=>wholeTree(key),universe:()=>familyUniverse(key),year:()=>subNav('timeline','year')+familyYear(key),journeys:()=>subNav('atlas','journeys')+familyJourneys(),stats:()=>subNav('timeline','stats')+familyStats(),photos:()=>familyPhotos(key),contribute:()=>familyContribute(key),bio:()=>treeNav('tree',key||getVisitor())+biography(key||getVisitor()),book:()=>familyBook(key||getVisitor()),ask:()=>askArchive(key),quiz:familyQuiz,cases:()=>subNav('research','cases')+detective(key),relations:()=>showRelations(key,location.hash.split('/')[2]),people:()=>treeNav('people',familyRoot)+directoryView(key),records:()=>subNav('timeline','records')+chronology('',key),ancestors:()=>pedigree(key,section),descendants:()=>pedigree(key,section),stories:()=>storyGallery(),story:()=>storyReader(+key),memorial:()=>window.holocaustMemorial(),documents:()=>subNav('research','documents')+window.documentViewer(key),library,read:()=>readingUpdate(key)+reader(key),gallery:()=>gallery(key),research:()=>subNav('research','research')+research(),tree:()=>tree(key),timeline:()=>subNav('timeline','timeline')+chronology(key),atlas:()=>subNav('atlas','atlas')+familyAtlas(key)}
@@ -596,11 +620,12 @@ function find(s='',directory=false){dir=directory;query.value=s;query.placeholde
 $('#find').onclick=()=>find()
 query.oninput=results
 document.addEventListener('click',e=>{
+ if(!e.target.closest('details.nav-more,details.sub-more,details.more-tools'))document.querySelectorAll('details.nav-more[open],details.sub-more[open],details.more-tools[open]').forEach(el=>el.open=false)
  let b=e.target.closest('button,a')
  if(e.target==search||e.target==viewer)e.target.close()
  if(!b)return
  let d=b.dataset
- if(b.tagName=='A'){search.close();viewer.close()}
+ if(b.tagName=='A'){search.close();viewer.close();document.querySelectorAll('details.nav-more[open],details.sub-more[open],details.more-tools[open]').forEach(el=>el.open=false)}
  if('close' in d)b.closest('dialog').close()
  if(d.photo){
  const ev=d.photo.startsWith('ev:'),src=ev?evidencePath(d.photo):'private/images/'+d.photo,alt=ev?d.photo.slice(3).replace(/\.[^.]+$/,'').replaceAll('-',' '):media[d.photo][0]

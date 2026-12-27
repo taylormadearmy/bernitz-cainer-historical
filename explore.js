@@ -47,8 +47,17 @@ function personTools(id){
  const compare=id===target?(family==='cainer'?(id==='lee'?'geoffc':'lee'):id==='sydney'?'charles':'sydney'):target
  const dated=P[id].birth||P[id].death||events.some(e=>list(e[5]).includes(id))
  const researchLink=profileResearch(id)
- return '<div class="chips profileTools">'+visitorLine(id)+href('bio/'+id,'Reading view','chip')+'<button class="chip" data-reader="'+id+'">Set as my starting person</button>'+researchLink+href('relations/'+id+'/'+compare,'Compare with '+esc(P[compare].name)+' ↗','chip compareNow')+
- (dated?href('timeline/person:'+id,'Life timeline','chip'):'')+saveControl(id)+href('people','Directory','chip')+'</div>'
+ const more=[
+  href('bio/'+id,'Reading view (prose only)'),
+  '<button type="button" data-reader="'+id+'">Show how others relate to '+esc(P[id].name.split(' ')[0])+'</button>',
+  dated?href('timeline/person:'+id,'Life timeline'):'',
+  href('contribute/'+id,'Share a memory or photo'),
+  href('book/'+id,'Printable family book'),
+  href('desk/'+id,'Research notes'),
+  researchLink?researchLink.replace('class="chip"',''):''
+ ].filter(Boolean).join('')
+ return '<div class="chips profileTools">'+visitorLine(id)+href('relations/'+id+'/'+compare,'How we connect ↗','chip compareNow')+saveControl(id)+
+  '<details class="more-tools"><summary>More options ▾</summary><div class="nav-drop">'+more+'</div></details></div>'
 }
 function updateRelationLink(){
  const a=$('.compareNow')
@@ -58,9 +67,9 @@ function exploreHome(){
  const choices=[
   ['people','Find a relative',all.length.toLocaleString('en-GB')+' people'],
   ['stories','Read a story',stories.filter(familyStory).length+' illustrated accounts'],
-  ['atlas','Explore the map',new Set(events.map(e=>e[1])).size+' places'],
-  ['library','Open the library',Object.keys(files).length+' original files']]
- return '<div class="wrap ds-banner">'+href('whole','Whole family tree','link')+href('universe/'+getVisitor(),'Branch explorer','link')+href('photos','Photographs','link')+href('cases','Investigations','link')+'</div><div class="wrap gateways">'+choices.map(([path,title,caption])=>href(path,'<span>'+small(caption)+'<strong>'+title+'</strong></span>'+icon('arrow'))).join('')+'</div>'+
+  ['memorial','Holocaust Memorial','90 documented relatives'],
+  ['library','Books, photos & docs','Collection & archive']]
+ return '<div class="wrap gateways">'+choices.map(([path,title,caption])=>href(path,'<span>'+small(caption)+'<strong>'+title+'</strong></span>'+icon('arrow'))).join('')+'</div>'+
  (shelf.recent.length||shelf.saved.length?'<div class="wrap resume">'+small('Continue exploring')+'<div class="chips">'+[...new Set([...shelf.saved,...shelf.recent])].filter(inFamily).slice(0,5).map(person).join('')+href('people/recent','History and saved →','chip')+'</div></div>':'')
 }
 function directoryView(mode='all'){

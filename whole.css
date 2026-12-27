@@ -1,7 +1,7 @@
-.tree-nav,.sub-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px;padding:6px;border-radius:26px;background:#efeae0;border:1px solid var(--line);width:fit-content;max-width:100%}
-.tree-nav a,.sub-nav a{padding:7px 14px;border-radius:20px;font-size:14px;text-decoration:none;color:var(--green);line-height:1.25;white-space:nowrap}
-.tree-nav a:hover,.sub-nav a:hover{background:#e4decb}
-.tree-nav a[aria-current="page"],.sub-nav a[aria-current="page"]{background:var(--green);color:#fff}
+.tree-nav,.sub-nav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 18px;padding:5px;border-radius:26px;background:#efeae0;border:1px solid var(--line);width:fit-content;max-width:100%}
+.tree-nav>a,.sub-nav>a,.tree-nav .sub-more>summary{padding:8px 14px;border-radius:20px;font-size:14px;text-decoration:none;color:var(--green);line-height:1.25;white-space:nowrap;border:0;background:transparent;min-height:38px;display:inline-flex;align-items:center}
+.tree-nav>a:hover,.sub-nav>a:hover,.tree-nav .sub-more>summary:hover{background:#e4decb}
+.tree-nav>a[aria-current="page"],.sub-nav>a[aria-current="page"],.tree-nav .sub-more.active>summary{background:var(--green);color:#fff}
 .whole h1{font-size:clamp(34px,3.4vw,50px);margin:6px 0 14px}
 .whole-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:14px}
 .whole-tools :is(input,select,button){padding:8px 13px;border-radius:24px;border:1px solid #c9c8b6;background:#fffef9;color:var(--deep);font:inherit}
@@ -37,11 +37,11 @@
 .uni-plane button.sex-F{border-radius:24px;border-left:5px solid #9c4e32}
 .uni-plane button.sex-U{border-radius:11px;border-style:dashed;border-left:4px dashed #7e7a70}
 @media(max-width:650px){
- .tree-nav,.sub-nav{gap:4px;padding:4px;border-radius:18px}
- .tree-nav a,.sub-nav a{padding:6px 10px;font-size:12px}
+ .tree-nav,.sub-nav{gap:4px;padding:4px;border-radius:20px}
+ .tree-nav>a,.sub-nav>a,.tree-nav .sub-more>summary{padding:8px 12px;font-size:13.5px;min-height:40px}
  .whole-tools{gap:6px;font-size:13px}
  .whole-tools input[type="search"]{min-width:140px;max-width:100%}
- .whole-stage{height:52dvh}
+ .whole-stage{height:62dvh}
  .whole-mini{width:104px;height:62px}
  .whole-info{padding:12px}
  .whole-legend{font-size:12px;gap:6px 12px}
