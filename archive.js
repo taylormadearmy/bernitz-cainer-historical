@@ -418,7 +418,7 @@ function tree(k=familyRoot){
  const vitals=[p.birth?'Born '+date(p.birth):'',p.death?'Died '+date(p.death):''].filter(Boolean).join(' · ')
  const facePic=portraits[k]&&media[portraits[k]+'.jpg']?'<div class="profile-head-pic">'+photo(portraits[k]+'.jpg')+'</div>':''
  const relBlock=(t&&t!==k&&P[t])?small('Connection to '+esc(P[t].name))+'<div id="path">'+route(k,t)+common(k,t)+'</div><p>'+href('relations/'+k+'/'+t,'Compare with someone else ↗','chip')+'</p>':''
- return treeNav('tree',k)+'<div class="row">'+heading('Family profile',p.name)+'<button class="btn" data-directory>'+icon('search')+'Find a relative</button></div>'+personTools(k)+'<div class="tree"><div class="graph">'+row(p.parents,'Parents')+'<div class="nodes focus">'+node(k,'Selected person')+'</div>'+row(p.children,'Children')+row(p.spouses,'Spouses')+(p.siblings.length?'<div class="generation">'+small('Siblings')+'<div class="nodes">'+p.siblings.map(x=>node(x,p.parents.length==2&&P[x].parents.length==2&&P[x].parents.filter(a=>p.parents.includes(a)).length==1?'Half-sibling':'')).join('')+'</div></div>':'')+'</div><aside>'+facePic+(vitals?'<p class="vitals-line"><strong>'+esc(vitals)+'</strong>'+(p.sex?' · '+(p.sex==='F'?'Female':'Male'):'')+'</p>':'')+(p.note?'<p>'+esc(p.note)+'</p>':'')+candidateLinks(k)+relBlock+stories.map((story,i)=>list(story[4]).includes(k)?'<p>'+href('story/'+i,esc(story[0])+' '+icon('arrow'),'link')+'</p>':'').join('')+'<details class="profile-sources"><summary>Sources &amp; timeline ('+p.refs.length+')</summary>'+chips(p.refs)+'<button class="link" data-look="'+esc(p.name.split(' ')[0]+' '+p.name.split(' ').at(-1))+'">Search the books '+icon('search')+'</button>'+events.filter(e=>list(e[5]).includes(k)).map(e=>'<p>'+date(e[0])+' · '+e[4]+' '+source(e[6])+'</p>').join('')+'</details></aside></div>'+(rich?'<section class="tree-rich ds-prose" aria-label="Photographs, book passages and research">'+rich+'</section>':'')
+ return treeNav('tree',k)+'<div class="row">'+heading('Family profile',p.name)+'<button class="btn" data-directory>'+icon('search')+'Switch person</button></div>'+personTools(k)+'<div class="tree"><div class="graph">'+row(p.parents,'Parents')+'<div class="nodes focus">'+node(k,'Selected person')+'</div>'+row(p.children,'Children')+row(p.spouses,'Spouses')+(p.siblings.length?'<div class="generation">'+small('Siblings')+'<div class="nodes">'+p.siblings.map(x=>node(x,p.parents.length==2&&P[x].parents.length==2&&P[x].parents.filter(a=>p.parents.includes(a)).length==1?'Half-sibling':'')).join('')+'</div></div>':'')+'</div><aside>'+facePic+(vitals?'<p class="vitals-line"><strong>'+esc(vitals)+'</strong>'+(p.sex?' · '+(p.sex==='F'?'Female':'Male'):'')+'</p>':'')+(p.note?'<p>'+esc(p.note)+'</p>':'')+candidateLinks(k)+relBlock+stories.map((story,i)=>list(story[4]).includes(k)?'<p>'+href('story/'+i,esc(story[0])+' '+icon('arrow'),'link')+'</p>':'').join('')+'<details class="profile-sources"><summary>Sources &amp; timeline ('+p.refs.length+')</summary>'+chips(p.refs)+'<button class="link" data-look="'+esc(p.name.split(' ')[0]+' '+p.name.split(' ').at(-1))+'">Search the books '+icon('search')+'</button>'+events.filter(e=>list(e[5]).includes(k)).map(e=>'<p>'+date(e[0])+' · '+e[4]+' '+source(e[6])+'</p>').join('')+'</details></aside></div>'+(rich?'<section class="tree-rich ds-prose" aria-label="Photographs, book passages and research">'+rich+'</section>':'')
 }
 const byBook=Object.fromEntries(Object.keys(books).map(c=>[c,pages.filter(p=>p.id[0]==c)]))
 const pageText=p=>p.text||p.images.map(x=>ocr[x]).join(' ')
@@ -611,12 +611,18 @@ function results(){
  const match=s=>words.every(w=>s.includes(w))
  const hits=all.filter(p=>match(p.index)).sort((a,b)=>Number(b.index.startsWith(q))-Number(a.index.startsWith(q))||a.name.localeCompare(b.name))
  const matches=(!dir&&q)?pages.filter(p=>match(p.index??=norm(pageText(p)+' '+p.images.map(i=>media[i][0]+' '+(reviews[i]||'')+' '+(ocr[i]||'')).join(' ')))):[]
+ if(dir==='visitor'){
+  const cur=key&&P[key]&&key!==getVisitor()?'<p style="margin:8px 0 14px"><button class="btn" data-pick-visitor-id="'+esc(key)+'">Start from '+esc(P[key].name)+'</button></p>':''
+  const pickBtn=p=>'<button class="node" data-pick-visitor-id="'+esc(p.id)+'">'+(portraits[p.id]?thumb(portraits[p.id]+'.jpg'):'<i>'+esc(p.name.split(' ').map(x=>x[0]).slice(0,2).join(''))+'</i>')+'<span>'+esc(p.name)+'<small>'+esc(p.birth.slice(0,4)||'Select as starting person')+'</small></span></button>'
+  $('#results').innerHTML='<p class="hint" style="margin:6px 0 10px">Choose who to start from. Relationships across the archive will be shown relative to this person.</p>'+cur+small(hits.length+' people')+'<div class="hits">'+hits.slice(0,q?hits.length:12).map(pickBtn).join('')+'</div>'
+  return
+ }
  $('#results').innerHTML=searchExtras(words)+small(hits.length+' relatives')+'<div class="hits">'+hits.slice(0,q||dir?hits.length:8).map(p=>node(p.id)).join('')+'</div>'+(!dir&&q?small(matches.length+' book & document matches')+matches.map(p=>{
  let t=p.text+' '+p.images.map(i=>(reviews[i]||'')+' '+(ocr[i]||'')).join(' '),idx=t.toLowerCase().indexOf(words[0])
  return href('read/'+p.id,'<b>'+books[p.id[0]]+' · '+label(p)+'</b><br>'+esc(idx<0?preview(p):t.slice(Math.max(0,idx-40),idx+100)),'result')
  }).join(''):'')
 }
-function find(s='',directory=false){dir=directory;query.value=s;query.placeholder=dir?'Find a relative…':'Search names, places or passages…';results();search.showModal();query.focus()}
+function find(s='',directory=false){dir=directory;query.value=s;query.placeholder=dir==='visitor'?'Choose a starting person…':dir?'Switch to another person…':'Search names, places or passages…';results();search.showModal();query.focus()}
 $('#find').onclick=()=>find()
 query.oninput=results
 document.addEventListener('click',e=>{
@@ -637,6 +643,8 @@ document.addEventListener('click',e=>{
  }
  if(d.step){slide=(slide+Number(d.step)+slides.length)%slides.length;showSlide()}
  if('directory'in d)find('',true)
+ if('pickVisitor'in d)find('','visitor')
+ if(d.pickVisitorId){setVisitor(d.pickVisitorId);target=d.pickVisitorId;search.close();render()}
  if('look'in d)find(d.look)
 })
 viewer.addEventListener('click',e=>{if(e.target.tagName=='IMG')e.target.classList.toggle('larger')})

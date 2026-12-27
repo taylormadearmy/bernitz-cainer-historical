@@ -261,7 +261,7 @@
    const rel=window.visitorRelation?window.visitorRelation(n.id,me):''
    const sexLabel=n.sex==='M'?'Male (□)':n.sex==='F'?'Female (○)':'Unrecorded (◇)'
    info.innerHTML='<div class="whole-who"><span class="whole-badge sex-'+n.sex+'">'+(n.sex==='M'?'□':n.sex==='F'?'○':'◇')+'</span><div><strong>'+esc(n.p.name)+(n.prov?' <sup title="Provisional or under review">?</sup>':'')+'</strong><small>'+[rel,n.dates,sexLabel,'Gen '+(n.gen+1)].filter(Boolean).join(' · ')+'</small></div></div>'+
-    '<div class="chips">'+href('tree/'+n.id,'Profile & family ↗','chip')+href('universe/'+n.id,'Branch explorer','chip')+href('ancestors/'+n.id,'Printable chart','chip')+(n.id!==me?href('relations/'+me+'/'+n.id,'How we connect','chip'):'')+'</div>'
+    '<div class="chips">'+href('tree/'+n.id,'Open profile ↗','chip')+'<button type="button" class="chip" data-pick-visitor-id="'+esc(n.id)+'">Start from '+esc(n.p.name.split(' ')[0])+'</button>'+href('universe/'+n.id,'Branch explorer','chip')+(n.id!==me?href('relations/'+me+'/'+n.id,'How we connect','chip'):'')+'</div>'
   }
 
   function selectPerson(id,fly=false){
@@ -269,6 +269,7 @@
    selectedId=id
    lit=lineageSet(id,nodeMap)
    updateInfo()
+   try{history.replaceState(null,'','#whole/'+id)}catch{}
    if(fly){
     const n=nodeMap.get(id)
     centreOn(n.x,n.y,Math.max(z,0.78))

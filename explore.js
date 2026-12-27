@@ -56,7 +56,9 @@ function personTools(id){
   href('desk/'+id,'Research notes'),
   researchLink?researchLink.replace('class="chip"',''):''
  ].filter(Boolean).join('')
- return '<div class="chips profileTools">'+visitorLine(id)+href('relations/'+id+'/'+compare,'How we connect ↗','chip compareNow')+saveControl(id)+
+ const v=getVisitor()
+ const startBtn=v&&P[v]?'<button type="button" class="chip" data-pick-visitor>Starting from: '+esc(P[v].name.split(' ')[0])+' · Change</button>':''
+ return '<div class="chips profileTools">'+visitorLine(id)+startBtn+href('relations/'+id+'/'+compare,'How we connect ↗','chip compareNow')+saveControl(id)+
   '<details class="more-tools"><summary>More options ▾</summary><div class="nav-drop">'+more+'</div></details></div>'
 }
 function updateRelationLink(){
