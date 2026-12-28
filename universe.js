@@ -33,7 +33,7 @@
  }
  window.visitorRelation=(id,from=visitor())=>{
   if(!known(id)||!known(from))return ''
-  if(id===from)return 'You'
+  if(id===from)return 'Starting person'
   if(P[from].spouses.includes(id))return 'Partner'
   const role=(m,f,u)=>P[id].sex==='M'?m:P[id].sex==='F'?f:u
   const link=shared(from,id)
@@ -251,7 +251,7 @@
  window.familyUniverse=id=>{
   const k=known(id)?id:visitor()
   queueMicrotask(()=>setup(k))
-  return (window.treeNav?window.treeNav('universe',k):'')+'<div class="uni">'+small('Branch explorer · Centred on '+title(k))+'<h1>Branch explorer</h1><div class="uni-tools"><select class="uni-mode" aria-label="Branches"><option value="0">Both branches</option><option value="-1">Ancestors</option><option value="1">Descendants</option></select><select class="uni-depth" aria-label="Generation limit">'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'" '+(n===10?'selected':'')+'>'+n+' generation'+(n>1?'s':'')+'</option>').join('')+'</select>'+
+  return (window.treeNav?window.treeNav('universe',k):'')+'<div class="uni"><div class="row">'+heading('Family tree · Centred on '+title(k),'Family tree')+'<button type="button" class="btn" data-directory>'+icon('search')+'Switch person</button></div><div class="uni-tools"><select class="uni-mode" aria-label="Branches"><option value="0">Both branches</option><option value="-1">Ancestors</option><option value="1">Descendants</option></select><select class="uni-depth" aria-label="Generation limit">'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'" '+(n===10?'selected':'')+'>'+n+' generation'+(n>1?'s':'')+'</option>').join('')+'</select>'+
    '<button class="uni-out" aria-label="Zoom out">−</button><output></output><button class="uni-in" aria-label="Zoom in">+</button><button class="uni-fit">Fit all</button><button class="uni-reset">To selection</button><button class="uni-home">Re-centre</button>'+(k===visitor()?'':href('universe/'+visitor(),'My tree','chip'))+'</div>'+
    '<div class="uni-window"><div class="uni-stage" tabindex="0" role="region" aria-label="Interactive family diagram. Pan with arrows and zoom with plus or minus."><div class="uni-plane"></div></div><button class="uni-map" aria-label="Diagram overview. Select to fit all"></button></div><div class="uni-info" aria-live="polite"></div>'+
    '<div class="uni-help"><span class="uni-total"></span><span>← Ancestors · Descendants →</span><button class="uni-shared">◆ Find parents with shared ancestry</button><button class="uni-recur">↻ Find a repeated person</button></div><div class="whole-legend"><span><i class="leg-sw leg-m"></i> Male (□)</span><span><i class="leg-sw leg-f"></i> Female (○)</span><span><i class="leg-sw leg-u"></i> Unrecorded (◇)</span><span>Labels are relative to '+person(visitor())+' · Some links are under review</span></div></div>'

@@ -383,11 +383,11 @@ window.treeNav=(mode,id)=>{
  const k=(id&&P[id]&&inFamily(id))?id:familyRoot
  const primary=[
   ['tree','tree/'+k,'Profile'],
-  ['whole','whole/'+k,'Full tree'],
+  ['universe','universe/'+k,'Tree'],
   ['people','people','Directory']
  ]
  const extra=[
-  ['universe','universe/'+k,'Branch explorer'],
+  ['whole','whole/'+k,'All '+all.length.toLocaleString('en-GB')+' overview'],
   ['ancestors','ancestors/'+k,'Ancestors chart'],
   ['descendants','descendants/'+k,'Descendants chart']
  ]
