@@ -419,7 +419,7 @@ function primroseShop(id){
 }
 function germistonEvidence(id){
  if(['gavIsr','gavNat','gavEli','gavGit','gavOsc','gavHan'].includes(id))return '<section class="fisch-chart gavron-leeds"><h2>Two cousins, two birthplaces</h2><div class="fisch-compare">'+
- [['gavNat','Leeds · Natie','Israel’s son moved to South Africa as a child. A possible birth entry spells the surname Gawronsky.'],['helga','Germiston · Helen','Samuel’s daughter grew up with her sister Gertrude. Their uncle Oscar married their aunt Hansa.']].map(([k,t,b])=>'<article><strong>'+t+'</strong><p>'+b+'</p>'+href('tree/'+k,'See family','chip')+'</article>').join('')+'</div><p>Assaf Gavron names Israel and Samuel as brothers. Leeds is a place to compare with the Goldman family. No kinship with them has been established.</p>'+source('GAVAG')+(id==='gavNat'?'<details><summary>Why do two marriage records give different names?</summary><p>Robert Gavron’s obituary names two wives. The first marriage points to a birth entry for Israel. Both Israel and Daniel A Gavron have Ettman listed as their mother’s surname.</p><ol><li><strong>1930</strong> · Hampstead registered Israel Gavron, mother’s surname Ettman.</li><li><strong>1955</strong> · Ann Fyvel married Israel Gavron.</li><li><strong>1967</strong> · Felicia N Coates married Robert Gavron.</li></ol><p>Both weddings fit Robert’s biography. The question for this family is whether his father was Natie. The 1926 marriage record could identify the groom’s father.</p></details>':'')+' '+href('research/Pretoria','Follow the evidence','chip')+'</section>'
+ [['gavNat','Leeds · Natie','Israel’s son moved to South Africa as a child. A possible birth entry spells the surname Gawronsky.'],['helga','Germiston · Helen','Samuel’s daughter grew up with her sister Gertrude. Their uncle Oscar married their aunt Hansa.']].map(([k,t,b])=>'<article><strong>'+t+'</strong><p>'+b+'</p>'+href('tree/'+k,'See family','chip')+'</article>').join('')+'</div><p>[living relative] names Israel and Samuel as brothers. Leeds is a place to compare with the Goldman family. No kinship with them has been established.</p>'+source('GAVAG')+(id==='gavNat'?'<details><summary>Why do two marriage records give different names?</summary><p>Robert Gavron’s obituary names two wives. The first marriage points to a birth entry for Israel. Both Israel and Daniel A Gavron have Ettman listed as their mother’s surname.</p><ol><li><strong>1930</strong> · Hampstead registered Israel Gavron, mother’s surname Ettman.</li><li><strong>1955</strong> · Ann Fyvel married Israel Gavron.</li><li><strong>1967</strong> · Felicia N Coates married Robert Gavron.</li></ol><p>Both weddings fit Robert’s biography. The question for this family is whether his father was Natie. The 1926 marriage record could identify the groom’s father.</p></details>':'')+' '+href('research/Pretoria','Follow the evidence','chip')+'</section>'
  if(['gavFri','gavSam','gavGer','helga','posMax','posCar','sheMerv','sheKei','gavDeb'].includes(id)) {
   const posel=['posCar','posMax','sheMerv','sheKei','gavGer'].includes(id)
   return '<section class="fisch-chart germiston"><h2>How Helen and Caryll were related</h2><p>Helen Suzman was Caryll’s aunt. Their connection runs through Helen’s older sister Gertrude.</p>'+
@@ -456,7 +456,19 @@ function bioPhotos(p){
  }
  const direct=profilePhotos[id]||(portraits[id]?[portraits[id]]:[])
  for(const x of direct)add(x+'.jpg')
- const extra={nancy:['B49.jpg','B48.jpg'],mike:['B49.jpg','B48.jpg'],julb:['B49.jpg','B48.jpg','B105.jpg'],hettie:['B50.jpg','B48.jpg'],ernie:[['ev:Witbank-HOD-1975-Jubilee.jpg','Witbank H.O.D. Golden Jubilee (March 1975) · E. Bernitz listed 4th from left in back row']],we1:[['ev:Boyertown-Bank-Charter-2137.jpg','Specimen banknote · National Bank of Boyertown (Charter 2137) — Jacob W. Wallach was President 1897–1904 (proposed match pending estate file)']]}
+ const extra={
+  nancy:['B49.jpg','B48.jpg'],
+  mike:['B49.jpg','B48.jpg'],
+  julb:['B49.jpg','B48.jpg','B105.jpg'],
+  hettie:['B50.jpg','B48.jpg'],
+  ernie:[['ev:Witbank-HOD-1975-Jubilee.jpg','Witbank H.O.D. Golden Jubilee (March 1975) · E. Bernitz listed 4th from left in back row']],
+  we1:[['ev:Boyertown-Bank-Charter-2137.jpg','Specimen banknote · National Bank of Boyertown (Charter 2137) — Jacob W. Wallach was President 1897–1904 (proposed match pending estate file)']],
+  gavNic:[['ev:Nicky-Gavron.jpg','Nicky Gavron (1941–2024), first Deputy Mayor of London · Public domain (Wikimedia Commons, Allen Simon)']],
+  gavSar:[['ev:Sarah-Gavron.jpg','[living relative] (centre), BAFTA-winning film director · CC BY 2.0 (Wikimedia Commons, photographer695)']],
+  gavRaf:[['ev:Rafi-Gavron.jpg','Rafi Gavron in 2016 · CC BY 3.0 (Wikimedia Commons, thepaparazzigamer)']],
+  gavAss:[['ev:Assaf-Gavron.jpg','[living relative] in 2014 · CC BY-SA 3.0 (Wikimedia Commons, Howard Romero)']],
+  helga:[['ev:Mark-Suzman.jpg','Great-nephew Mark Suzman (CEO, Gates Foundation) at Davos 2023 · CC BY 3.0 (World Economic Forum / Wikimedia Commons)']]
+ }
  for(const x of (extra[id]||[]))Array.isArray(x)?add(x[0],x[1]):add(x)
  const m=window.memorialById?.[id]
  if(m?.photo)add(m.photo,m.site+' · '+m.date)
@@ -546,6 +558,52 @@ function bioMediaAndArticles(id){
   we1:[
    ['SPMC U.S. National Bank Lookup — Charter 2137 (Boyertown, PA)','private/evidence/source-1534ed5523df42359747298b.txt','Records Jacob W. Wallach as President of The National Bank of Boyertown (1897–1904; proposed match).','https://banklookup.spmc.org/bank/2137'],
    ['Boyertown Democrat (5 August 1922) — Funeral & $100,000+ Estate','private/evidence/source-d16836a08d8b59bb36accdd1.txt','Names wife Hettie and executors Rachel Rosenberg & Moses M. Deegan (proposed match pending estate file).','https://pagenweb.org/~berks/oldberkssite/obits/ObitsWa-Wel.html']
+  ],
+  sonMax:[
+   ['Max Sonnenberg — Biographical Extract (Woolworths SA, MP & Smuts Trust)','private/evidence/source-b8d0d02fa68557fb29494de4.txt','Covers Kaiserslautern origins, Vryburg mayoralty, Parliament, Woolworths South Africa (1931), 1930s German-Jewish refugee advocacy, and The Way I Saw It (1957).','https://en.wikipedia.org/wiki/Max_Sonnenberg']
+  ],
+  sonLil:[
+   ['Max & Lillie Sonnenberg — Biographical Extract','private/evidence/source-b8d0d02fa68557fb29494de4.txt','Records 1906 marriage of Max Sonnenberg and Lillie Isaacs (1887–1963) and their five children.','https://en.wikipedia.org/wiki/Max_Sonnenberg']
+  ],
+  sonRic:[
+   ['Max & Richard Sonnenberg — Woolworths South Africa Biographical Extract','private/evidence/source-b8d0d02fa68557fb29494de4.txt','Records Richard ("Dick") Sonnenberg succeeding his father Max as Woolworths chairman and forging the Marks & Spencer partnership.','https://en.wikipedia.org/wiki/Max_Sonnenberg']
+  ],
+  sonCec:[
+   ['Cecilia Sonnenberg — ESAT (Encyclopaedia of South African Theatre)','private/evidence/source-b8d0d02fa68557fb29494de4.txt','Co-founder of Maynardville Open-Air Theatre (1956) in Cape Town and married to Richard Sonnenberg.','https://esat.sun.ac.za/index.php/Cecilia_Sonnenberg']
+  ],
+  betso:[
+   ['Max Sonnenberg — Biographical Extract (Father of Betty Sonnenberg)','private/evidence/source-b8d0d02fa68557fb29494de4.txt','Background on Max Sonnenberg (founder of Woolworths South Africa) and Lillie Isaacs.','https://en.wikipedia.org/wiki/Max_Sonnenberg']
+  ],
+  gavNat:[
+   ['The Guardian (8 Feb 2015) — Lord Gavron Obituary','private/evidence/source-43e2d1ed4caab84df294c55f.txt','Obituary of eldest son Robert Gavron, naming parents Nathan and Leah Gavron.','https://www.theguardian.com/media/2015/feb/08/lord-gavron']
+  ],
+  gavRob:[
+   ['The Guardian (8 Feb 2015) — Lord Gavron Obituary (Tessa Blackstone & Alan Rusbridger)','private/evidence/source-43e2d1ed4caab84df294c55f.txt','Full obituary covering St Ives Group, Guardian Media Group chair, Labour peerage and family.','https://www.theguardian.com/media/2015/feb/08/lord-gavron'],
+   ['Robert Gavron, Baron Gavron — Biographical Extract','private/evidence/source-5aacf52ea0262c0454aff47a.txt','Summary of career, marriages (Hannah Fyvel, Nicky Coates, Kate Macnair) and Highgate burial.','https://en.wikipedia.org/wiki/Robert_Gavron,_Baron_Gavron']
+  ],
+  gavHanF:[
+   ['Hannah Gavron — Biographical Extract (The Captive Wife, 1966)','private/evidence/source-78f9b8d2a869a23bbf41b58b.txt','Biography of sociologist Hannah Gavron (née Ann Fyvel), daughter of T. R. Fyvel.','https://en.wikipedia.org/wiki/Hannah_Gavron']
+  ],
+  gavJer:[
+   ['Hannah Gavron & A Woman on the Edge of Time — Biographical Extract','private/evidence/source-78f9b8d2a869a23bbf41b58b.txt','Documents Hannah Gavron and [living relative]’s 2015 biographical investigation of his mother.','https://en.wikipedia.org/wiki/Hannah_Gavron']
+  ],
+  gavNic:[
+   ['Nicky Gavron — Biographical Extract (First Deputy Mayor of London)','private/evidence/source-3bdbf5c88b9c365517978ace.txt','Biography of Felicia Nicolette ("Nicky") Gavron (1941–2024), Deputy Mayor of London and London Assembly member.','https://en.wikipedia.org/wiki/Nicky_Gavron']
+  ],
+  gavSar:[
+   ['[living relative] — Biographical Extract (BAFTA-Winning Film Director)','private/evidence/source-6cecc91564b7b50501af4f80.txt','Filmography and biography covering Brick Lane, Suffragette and Rocks.','https://en.wikipedia.org/wiki/Sarah_Gavron']
+  ],
+  gavSim:[
+   ['The Guardian (8 Feb 2015) — Lord Gavron Obituary','private/evidence/source-43e2d1ed4caab84df294c55f.txt','Notes Simon Gavron (1958–2005), elder son of Robert and Hannah Gavron.','https://www.theguardian.com/media/2015/feb/08/lord-gavron']
+  ],
+  gavRaf:[
+   ['Rafi Gavron — Biographical Extract (Actor)','private/evidence/source-87a03feb29b34569d573317d.txt','Biography and filmography (Breaking and Entering, Inkheart, Rome, A Star Is Born, Godfather of Harlem).','https://en.wikipedia.org/wiki/Rafi_Gavron']
+  ],
+  gavAss:[
+   ['[living relative] — Biographical Extract (Israeli Novelist)','private/evidence/source-75b7fb3e3ae3bd706d93eb20.txt','Biography and bibliography (The Hilltop, Almost Dead, Croc Attack; Bernstein Prize 2013).','https://en.wikipedia.org/wiki/Assaf_Gavron']
+  ],
+  helga:[
+   ['Gates Foundation — Mark Suzman CEO Biography (Helen’s Great-Nephew)','private/evidence/source-55de6a5c7ce04837b0f29771.txt','Official Gates Foundation leadership biography of Mark Suzman (CEO since Feb 2020; Harvard, Oxford Rhodes Scholar, Financial Times & UN).','https://www.gatesfoundation.org/about/leadership/mark-suzman']
   ]
  }[id]
  if(!items||!items.length)return ''
