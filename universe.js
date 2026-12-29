@@ -1,5 +1,5 @@
 ﻿;(()=>{
- const visitor=()=>window.getVisitor?.()||'kevin'
+ const visitor=()=>{const v=window.getVisitor?.()||'kevin';return Object.hasOwn(P,v)?v:(Object.hasOwn(P,familyRoot)?familyRoot:Object.keys(P)[0]||'')}
  const known=id=>Object.hasOwn(P,id)
  const cache=new Map()
  function lineage(id){
@@ -107,9 +107,42 @@
  function setup(root){
   const scope=$('.uni')
   if(!scope)return
-  const find=s=>scope.querySelector(s),stage=find('.uni-stage'),plane=find('.uni-plane'),info=find('.uni-info')
-  let current=0,tree,z=1,x=0,y=0,bounds
+  const find=s=>scope.querySelector(s),stage=find('.uni-stage'),plane=find('.uni-plane'),info=find('.uni-info'),f3Host=find('.uni-f3-host'),branchWrap=find('.uni-branch-wrap'),hoverPill=find('.uni-hover-pill')
+  let current=0,tree,z=1,x=0,y=0,bounds,hoverTimer=null,activeMode='branch',f3SelectedId=root,f3Count=0,mountSeq=0
   const pointers=new Map()
+  function setHoverPath(index){
+   if(index==null||!tree?.nodes[index]){
+    plane.classList.remove('uni-has-hover')
+    plane.querySelectorAll('.uni-hover-path').forEach(el=>el.classList.remove('uni-hover-path'))
+    if(hoverPill){hoverPill.hidden=true;hoverPill.textContent=''}
+    return
+   }
+   const n=tree.nodes[index],path=new Set()
+   for(let a=n;a;a=a.prev)path.add(a.i)
+   plane.classList.add('uni-has-hover')
+   plane.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('uni-hover-path',path.has(i)))
+   plane.querySelectorAll('path').forEach((line,i)=>line.classList.toggle('uni-hover-path',path.has(tree.edges[i].child.i)))
+   if(hoverPill){
+    const rel=visitorRelation(n.id)
+    hoverPill.textContent=P[n.id].name+(rel?' · '+rel:'')+(dates(n.id)?' · '+dates(n.id):'')
+    hoverPill.hidden=false
+   }
+  }
+  function renderInfoForId(k,nodeObj=null){
+   const me=visitor()
+   const duplicates=nodeObj&&tree?tree.nodes.filter(t=>t.id===k):[]
+   const other=P[k].spouses
+   const branches=other.filter(t=>shared(k,t))
+   info.innerHTML='<div class="uni-who">'+avatar(k)+'<div>'+small(esc(visitorRelation(k,me))+(dates(k)?' · '+dates(k):''))+'<strong>'+title(k)+'</strong></div></div>'+
+    '<div class="chips">'+href('tree/'+k,'Profile ↗','chip')+(k!==root?href('universe/'+k,'Centre tree here','chip'):'')+
+    href('fan/'+k,'Ancestor fan','chip')+
+    (k!==me?href('relations/'+me+'/'+k,'How we connect','chip'):'')+
+    (duplicates.length>1?'<button class="chip" data-duplicate>Next appearance ('+(duplicates.indexOf(nodeObj)+1)+' of '+duplicates.length+')</button>':'')+'</div>'+
+    (nodeObj?.cross?'<p>Both parents descend from '+person(nodeObj.cross)+'. '+href('relations/'+P[k].parents.slice(0,2).join('/'),'Compare parents →','link')+'</p>':'')+
+    (other.length?'<div class="uni-others">Partners '+other.map(t=>href('universe/'+t,title(t),'chip')+(branches.includes(t)?href('relations/'+k+'/'+t,'Shared ancestry ↗','chip'):'')).join(' ')+'</div>':'')
+   const duplicate=find('[data-duplicate]')
+   if(duplicate&&nodeObj)duplicate.onclick=()=>select(duplicates[(duplicates.indexOf(nodeObj)+1)%duplicates.length].i,true)
+  }
   function transform(){
    plane.style.transform='translate('+x+'px,'+y+'px) scale('+z+')'
    find('output').textContent=Math.round(z*100)+'%'
@@ -127,7 +160,7 @@
   function fit(){centre({x:bounds.x+bounds.w/2,y:bounds.y+bounds.h/2},fitScale())}
   function select(index,focus=false){
    current=index
-   const n=tree.nodes[index],k=n.id,me=visitor()
+   const n=tree.nodes[index],k=n.id
    const path=new Set()
    for(let a=n;a;a=a.prev)path.add(a.i)
    plane.querySelectorAll('button').forEach((b,i)=>{
@@ -135,17 +168,7 @@
     b.setAttribute('aria-pressed',i===index)
    })
    plane.querySelectorAll('path').forEach((line,i)=>line.classList.toggle('uni-lit',path.has(tree.edges[i].child.i)))
-   const duplicates=tree.nodes.filter(t=>t.id===k)
-   const other=P[k].spouses
-   const branches=other.filter(t=>shared(k,t))
-   info.innerHTML='<div class="uni-who">'+avatar(k)+'<div>'+small(esc(visitorRelation(k,me))+(dates(k)?' · '+dates(k):''))+'<strong>'+title(k)+'</strong></div></div>'+
-    '<div class="chips">'+href('tree/'+k,'Profile ↗','chip')+(k!==root?href('universe/'+k,'Centre tree here','chip'):'')+
-    (k!==me?href('relations/'+me+'/'+k,'How we connect','chip'):'')+
-    (duplicates.length>1?'<button class="chip" data-duplicate>Next appearance ('+(duplicates.indexOf(n)+1)+' of '+duplicates.length+')</button>':'')+'</div>'+
-    (n.cross?'<p>Both parents descend from '+person(n.cross)+'. '+href('relations/'+P[k].parents.slice(0,2).join('/'),'Compare parents →','link')+'</p>':'')+
-    (other.length?'<div class="uni-others">Partners '+other.map(t=>href('universe/'+t,title(t),'chip')+(branches.includes(t)?href('relations/'+k+'/'+t,'Shared ancestry ↗','chip'):'')).join(' ')+'</div>':'')
-   const duplicate=find('[data-duplicate]')
-   if(duplicate)duplicate.onclick=()=>select(duplicates[(duplicates.indexOf(n)+1)%duplicates.length].i,true)
+   renderInfoForId(k,n)
    if(focus)centre(n,Math.max(z,.86))
   }
   function draw(){
@@ -164,7 +187,17 @@
    }).join('')
    plane.querySelectorAll('button').forEach((b,i)=>{
     b.onclick=e=>{if(!dragged||!e.detail)select(i,z<.64)}
-    b.onfocus=()=>{if(b.matches(':focus-visible'))centre(nodes[i],Math.max(.8,z))}
+    b.onpointerenter=e=>{if(e.pointerType==='mouse')setHoverPath(i)}
+    b.onpointerleave=e=>{if(e.pointerType==='mouse')setHoverPath(null)}
+    b.onpointerdown=e=>{
+     if(e.pointerType!=='mouse'){
+      clearTimeout(hoverTimer)
+      hoverTimer=setTimeout(()=>setHoverPath(i),360)
+     }
+    }
+    b.onpointerup=b.onpointercancel=()=>{clearTimeout(hoverTimer);setHoverPath(null)}
+    b.onfocus=()=>{if(b.matches(':focus-visible')){setHoverPath(i);centre(nodes[i],Math.max(.8,z))}}
+    b.onblur=()=>setHoverPath(null)
    })
    find('.uni-map').innerHTML='<svg aria-hidden="true" viewBox="'+[bounds.x,bounds.y,bounds.w,bounds.h].join(' ')+'">'+nodes.map(n=>'<circle cx="'+n.x+'" cy="'+n.y+'" r="32"/>').join('')+'<rect/></svg>'
    const count=new Set(nodes.map(n=>n.id)).size
@@ -185,7 +218,7 @@
    if(e.pointerType==='mouse'&&e.button!==0)return
    if(!pointers.size){dragged=false;travel=0;wasPinch=false}
    pointers.set(e.pointerId,{clientX:e.clientX,clientY:e.clientY})
-   if(pointers.size===2){distance=dist();pinchMid=midPt();wasPinch=true;dragged=true}
+   if(pointers.size===2){clearTimeout(hoverTimer);setHoverPath(null);distance=dist();pinchMid=midPt();wasPinch=true;dragged=true}
    try{stage.setPointerCapture(e.pointerId)}catch{}
   }
   stage.onpointermove=e=>{
@@ -204,9 +237,10 @@
    travel+=Math.abs(e.clientX-prev.clientX)+Math.abs(e.clientY-prev.clientY)
    dragged=travel>5
    if(!dragged)return
+   clearTimeout(hoverTimer);setHoverPath(null)
    x+=e.clientX-prev.clientX;y+=e.clientY-prev.clientY;transform()
   }
-  const endPtr=e=>{pointers.delete(e.pointerId);if(pointers.size<2){distance=0;pinchMid=null}}
+  const endPtr=e=>{clearTimeout(hoverTimer);setHoverPath(null);pointers.delete(e.pointerId);if(pointers.size<2){distance=0;pinchMid=null}}
   stage.onpointerup=stage.onpointercancel=stage.onlostpointercapture=endPtr
   stage.addEventListener('touchmove',e=>{if(e.touches.length>=2)e.preventDefault()},{passive:false})
   stage.addEventListener('gesturestart',e=>e.preventDefault())
@@ -240,7 +274,46 @@
   find('.uni-out').onclick=()=>zoom(1/1.3)
   find('.uni-reset').onclick=()=>centre(tree.nodes[current],1)
   find('.uni-home').onclick=()=>select(0,true)
-  draw()
+  async function setTreeMode(mode){
+   activeMode=mode
+   const seq=++mountSeq
+   scope.querySelectorAll('[data-tree-mode]').forEach(btn=>{
+    const on=btn.dataset.treeMode===mode
+    btn.classList.toggle('active',on)
+    btn.setAttribute('aria-pressed',String(on))
+   })
+   if(mode==='f3'){
+    branchWrap.hidden=true
+    f3Host.hidden=false
+    if(!f3Host.dataset.mounted&&window.mountF3Chart){
+     f3Host.dataset.mounted='1'
+     const res=await window.mountF3Chart(f3Host,info,root,pid=>{
+      f3SelectedId=pid
+      if(activeMode==='f3')renderInfoForId(pid)
+     })
+     if(seq!==mountSeq||activeMode!=='f3')return
+     f3Count=res?.count||0
+     if(f3Count)find('.uni-total').textContent=f3Count+' relatives loaded in interactive F3 chart · Click any card to re-centre'
+    }else if(f3Host.dataset.mounted){
+     renderInfoForId(f3SelectedId)
+     if(f3Count)find('.uni-total').textContent=f3Count+' relatives loaded in interactive F3 chart · Click any card to re-centre'
+    }
+   }else{
+    f3Host.hidden=true
+    branchWrap.hidden=false
+    if(!tree)draw()
+    else{
+     select(current)
+     const count=new Set(tree.nodes.map(n=>n.id)).size
+     find('.uni-total').textContent=count===1?'1 person · No further links in this direction':count+' people · '+tree.nodes.length+' positions'
+    }
+   }
+  }
+  scope.querySelectorAll('[data-tree-mode]').forEach(btn=>{
+   btn.onclick=()=>setTreeMode(btn.dataset.treeMode)
+  })
+  if(window.routeQuery==='mode=f3'||location.hash.includes('?mode=f3'))setTreeMode('f3')
+  else draw()
   let w=stage.clientWidth,h=stage.clientHeight
   const resize=new ResizeObserver(()=>{
    if(!scope.isConnected){resize.disconnect();return}
@@ -249,11 +322,16 @@
   resize.observe(stage)
  }
  window.familyUniverse=id=>{
-  const k=known(id)?id:visitor()
+  const cleanId=(id||'').split('?')[0]
+  const k=known(cleanId)?cleanId:visitor()
+  const v=visitor()
   queueMicrotask(()=>setup(k))
-  return (window.treeNav?window.treeNav('universe',k):'')+'<div class="uni"><div class="row">'+heading('Family tree · Centred on '+title(k),'Family tree')+'<button type="button" class="btn" data-directory>'+icon('search')+'Switch person</button></div><div class="uni-tools"><select class="uni-mode" aria-label="Branches"><option value="0">Both branches</option><option value="-1">Ancestors</option><option value="1">Descendants</option></select><select class="uni-depth" aria-label="Generation limit">'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'" '+(n===10?'selected':'')+'>'+n+' generation'+(n>1?'s':'')+'</option>').join('')+'</select>'+
-   '<button class="uni-out" aria-label="Zoom out">−</button><output></output><button class="uni-in" aria-label="Zoom in">+</button><button class="uni-fit">Fit all</button><button class="uni-reset">To selection</button><button class="uni-home">Re-centre</button>'+(k===visitor()?'':href('universe/'+visitor(),'My tree','chip'))+'</div>'+
-   '<div class="uni-window"><div class="uni-stage" tabindex="0" role="region" aria-label="Interactive family diagram. Pan with arrows and zoom with plus or minus."><div class="uni-plane"></div></div><button class="uni-map" aria-label="Diagram overview. Select to fit all"></button></div><div class="uni-info" aria-live="polite"></div>'+
-   '<div class="uni-help"><span class="uni-total"></span><span>← Ancestors · Descendants →</span><button class="uni-shared">◆ Find parents with shared ancestry</button><button class="uni-recur">↻ Find a repeated person</button></div><div class="whole-legend"><span><i class="leg-sw leg-m"></i> Male (□)</span><span><i class="leg-sw leg-f"></i> Female (○)</span><span><i class="leg-sw leg-u"></i> Unrecorded (◇)</span><span>Labels are relative to '+person(visitor())+' · Some links are under review</span></div></div>'
+  return (window.treeNav?window.treeNav('universe',k):'')+'<div class="uni"><div class="row">'+heading('Family tree · Centred on '+title(k),'Family tree')+'<button type="button" class="btn" data-directory>'+icon('search')+'Switch person</button></div>'+
+   '<div class="tree-mode-switch" role="group" aria-label="Tree layout"><button type="button" class="chip active" data-tree-mode="branch" aria-pressed="true">Branch tree</button><button type="button" class="chip" data-tree-mode="f3" aria-pressed="false">Interactive F3</button>'+href('fan/'+k,'Ancestor fan','chip')+'</div>'+
+   '<div class="uni-branch-wrap"><div class="uni-tools"><select class="uni-mode" aria-label="Branches"><option value="0">Both branches</option><option value="-1">Ancestors</option><option value="1">Descendants</option></select><select class="uni-depth" aria-label="Generation limit">'+[1,2,3,4,5,6,7,8,9,10].map(n=>'<option value="'+n+'" '+(n===10?'selected':'')+'>'+n+' generation'+(n>1?'s':'')+'</option>').join('')+'</select>'+
+   '<button class="uni-out" aria-label="Zoom out">−</button><output></output><button class="uni-in" aria-label="Zoom in">+</button><button class="uni-fit">Fit all</button><button class="uni-reset">To selection</button><button class="uni-home">Re-centre</button>'+(k===v?'':href('universe/'+v,'My tree','chip'))+'</div>'+
+   '<div class="uni-window"><div class="uni-stage" tabindex="0" role="region" aria-label="Interactive family diagram. Hover or hold a card to trace connection. Pan with arrows and zoom with plus or minus."><div class="uni-plane"></div><div class="uni-hover-pill" hidden></div></div><button class="uni-map" aria-label="Diagram overview. Select to fit all"></button></div></div>'+
+   '<div class="uni-f3-host" hidden></div><div class="uni-info" aria-live="polite"></div>'+
+   '<div class="uni-help"><span class="uni-total"></span><span>Hover or hold any card to trace line · ← Ancestors · Descendants →</span><button class="uni-shared">◆ Find parents with shared ancestry</button><button class="uni-recur">↻ Find a repeated person</button></div><div class="whole-legend"><span><i class="leg-sw leg-m"></i> Male (□)</span><span><i class="leg-sw leg-f"></i> Female (○)</span><span><i class="leg-sw leg-u"></i> Unrecorded (◇)</span><span>'+(known(v)?'Labels are relative to '+person(v)+' · ':'')+'Some links are under review</span></div></div>'
  }
 })()

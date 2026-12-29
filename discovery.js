@@ -246,9 +246,9 @@ function surnameComparisons(id){
  cohenRows.map(([key,title,body,r,s,...family])=>'<details'+([key,...family].includes(id)?' open':'')+'><summary>'+title+'</summary><p>'+body+'</p><p>'+source(r)+' '+source(s)+'</p>'+[key,...family].map(k=>href('bio/'+k,esc(P[k].name),'chip')).join(' ')+'</details>').join('')+'</section>'
 
  if(['rosegil','hugogor','minnieg','josephgil','leahprice'].includes(id)){
-  return '<section class="fisch-chart gordon-check"><h2>Who was Ruth Gordon?</h2><p>In 1964 Ruth D Gordon married Michael Seidman in Manchester. Could the bride have been Minnie Gilbert’s niece?</p>'+
+  return '<section class="fisch-chart gordon-check"><h2>Who was Ruth Gordon?</h2><p>In 1964 [living relative] married Michael Seidman in Manchester. Could the bride have been Minnie Gilbert’s niece?</p>'+
    '<div class="fisch-compare"><article><small>Salford · 1939</small><h3>Two entries side by side</h3><p>91 · Rose Gilbert and Hugo Gordon</p><p>92 · Betty Seidman and Israel Gohen</p><details><summary>Compare the register</summary><p>The local entries are consecutive. The national index gives Cohen for Gohen. Witnesses might tell us whether the two couples knew one another.</p></details></article>'+
-   '<article><small>Macclesfield · 1942</small><h3>Two possible births</h3><p>Ruth D Gordon · mother Gilbert</p><p>Michael Seidman · mother Barnell</p><details><summary>Why keep the families separate?</summary><p>Gilbert matches Rose. Michael’s entry reads Barnell, while the possible marriage of his parents gives Barnett. Neither index names both parents.</p></details></article></div>'+
+   '<article><small>Macclesfield · 1942</small><h3>Two possible births</h3><p>[living relative] · mother Gilbert</p><p>Michael Seidman · mother Barnell</p><details><summary>Why keep the families separate?</summary><p>Gilbert matches Rose. Michael’s entry reads Barnell, while the possible marriage of his parents gives Barnett. Neither index names both parents.</p></details></article></div>'+
    '<h3>Heaton Park · 1964</h3><p>The marriage is recorded under both names at 530/5/25. The fathers’ names in the original register could tell us whether these two births belong here.</p>'+
    href('cases/gordon','Compare the sisters’ families','btn')+' '+href('bio/rosegil','Rose Gilbert','chip')+' '+href('bio/hugogor','Hugo Gordon','chip')+' '+href('research/Cainer','Read the register comparisons','chip')+'</section>'
  }
@@ -530,7 +530,7 @@ function bioMediaAndArticles(id){
    ['Witbank H.O.D. Lodge Members List (27 March 1949)','private/evidence/source-ab29d34c5fcb1b5db9af2df7.txt','Records Maurice Bernitz, Theatre Manager, age 26, born Pyramid, Tvl.','https://www.barrymann.net/HOD/MembersList.html']
   ],
   ernie:[
-   ['Witbank H.O.D. Lodge Members List (20 October 1965)','private/evidence/source-ab29d34c5fcb1b5db9af2df7.txt','Records Ernest Bernitz, Accountant & Hotelier, age 37, born Davel.','https://www.barrymann.net/HOD/MembersList.html'],
+   ['Witbank H.O.D. Lodge Members List (20 October 1965)','private/evidence/source-ab29d34c5fcb1b5db9af2df7.txt','Records [living relative], Accountant & Hotelier, age 37, born Davel.','https://www.barrymann.net/HOD/MembersList.html'],
    ['1975 Witbank H.O.D. Golden Jubilee Page Caption','private/evidence/source-db10f121518c66f524af99fa.txt','Lists E. Bernitz fourth from left in the back row outside Witbank Synagogue.','https://barrymann.net/HOD1975/HOD1975.htm']
   ],
   ja:[
@@ -549,7 +549,7 @@ function bioMediaAndArticles(id){
   ]
  }[id]
  if(!items||!items.length)return ''
- const pub=typeof pages!=='undefined'&&!pages.length
+ const pub=Boolean(ARCHIVE.isPublic)||(!ARCHIVE.chunked&&typeof pages!=='undefined'&&!pages.length)
  return '<section class="bio-media-list"><h3>Films, Articles &amp; Preserved Documents</h3><ul>'+
   items.map(([title,localPath,desc,extUrl])=>'<li><strong>'+esc(title)+'</strong><p>'+esc(desc)+'</p><div class="chips">'+
    (!pub?'<a class="chip" href="'+esc(localPath)+'" target="_blank" rel="noopener">Open local copy ↗</a>':'')+
@@ -603,7 +603,7 @@ function familyBook(id=getVisitor()){
   printPages()
  })
  return '<div class="ds-book">'+heading('Private family edition',p.name+' and family')+
- '<form class="ds-bar" id="branchOptions"><label>Branch <select name="direction"><option value="parents">Ancestors</option><option value="children">Descendants</option></select></label><label>Generations <select name="depth">'+[1,2,3,4,5,6,10].map(i=>'<option '+(i===3?'selected':'')+'>'+i+'</option>').join('')+'</select></label><output id="branchCount"></output><button type="button" class="btn">Print or save PDF</button></form><p>Based on Charles Bernitz’s books and subsequent research. Profiles are listed once, at their nearest recorded generation. Review tentative links in the sources. Keep living relatives’ information private.</p><div id="branchPages"></div></div>'
+ '<form class="ds-bar" id="branchOptions"><label>Branch <select name="direction"><option value="parents">Ancestors</option><option value="children">Descendants</option></select></label><label>Generations <select name="depth">'+[1,2,3,4,5,6,10].map(i=>'<option '+(i===3?'selected':'')+'>'+i+'</option>').join('')+'</select></label><output id="branchCount"></output><button type="button" class="btn">Print or save PDF</button></form><p>Based on Historical family books and subsequent research. Profiles are listed once, at their nearest recorded generation. Review tentative links in the sources. Keep living relatives’ information private.</p><div id="branchPages"></div></div>'
 }
 function askArchive(initial=''){
  queueMicrotask(()=>{
@@ -627,7 +627,7 @@ function askArchive(initial=''){
   if(initial)answer()
  })
  return heading('Offline lookup','Ask the archive','Ask about one name, a date or a place. This searches recorded names, notes and text. Check all matches when names repeat.')+
- '<form id="askForm" class="ds-bar"><input aria-label="Your question" id="askField" value="'+esc(initial)+'" placeholder="Who were the parents of Charles Bernitz?"><button class="btn">Look up</button></form><div class="chips">'+['Who were the parents of Charles Bernitz?','When was Jacob Wallach born?','Reina Selma'].map(t=>href('ask/'+encodeURIComponent(t),t,'chip')).join('')+'</div><div id="answer" aria-live="polite"></div>'
+ '<form id="askForm" class="ds-bar"><input aria-label="Your question" id="askField" value="'+esc(initial)+'" placeholder="Who were the parents of Historical archive?"><button class="btn">Look up</button></form><div class="chips">'+['Who were the parents of Historical archive?','When was Jacob Wallach born?','Reina Selma'].map(t=>href('ask/'+encodeURIComponent(t),t,'chip')).join('')+'</div><div id="answer" aria-live="polite"></div>'
 }
 function familyQuiz(){
  const deck=events.filter(e=>e[1]&&!norm(e[4]).includes(norm(e[1])))

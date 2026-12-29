@@ -66,5 +66,5 @@ main details>summary{cursor:pointer;padding:10px 0}
 @media(max-width:680px){
 .top nav{display:flex;flex-wrap:nowrap;justify-content:space-between;align-items:center;gap:2px;overflow:visible;font-size:clamp(11.5px,3.2vw,13.5px);padding-bottom:4px}
 .top nav>a,.nav-more>summary{padding:10px 3px;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
-.nav-more .nav-drop,.sub-more .nav-drop,.more-tools .nav-drop{position:fixed;left:16px;right:16px;top:auto;margin-top:6px;min-width:0;max-width:none;width:auto;box-shadow:0 16px 36px #112f2738;border-color:#c9c4b0}
+.nav-more .nav-drop,.sub-more .nav-drop,.more-tools .nav-drop{position:fixed;left:16px;right:16px;top:auto;bottom:16px;margin-top:0;min-width:0;max-width:none;width:auto;max-height:70dvh;overflow-y:auto;box-shadow:0 16px 36px #112f2738;border-color:#c9c4b0}
 }

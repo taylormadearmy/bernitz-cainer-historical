@@ -1,0 +1,42 @@
+.fan-wrap h1{font-size:clamp(34px,3.6vw,52px);margin:8px 0 14px}
+.tree-mode-switch{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px;align-items:center}
+.tree-mode-switch .chip.active,.tree-mode-switch button.active{background:var(--green);color:#fff;border-color:var(--green)}
+.fan-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;font-size:14px;color:var(--muted)}
+.fan-tools select,.fan-zoom button{padding:7px 12px;border-radius:20px;border:1px solid #c9c8b6;background:#fffef9;font:inherit;color:var(--deep);cursor:pointer}
+.fan-tools select{margin-left:6px}
+.fan-zoom{display:inline-flex;align-items:center;gap:6px}
+.fan-zoom button:hover{background:var(--green);color:#fff}
+.fan-zoom output{min-width:42px;text-align:center;font-variant-numeric:tabular-nums}
+.fan-svg-box{background:radial-gradient(circle at 50% 82%,#f3f6ef,#e7ede1);border:1px solid var(--line);border-radius:16px 16px 0 0;padding:12px 8px 4px;overflow:auto;-webkit-overflow-scrolling:touch}
+.fan-svg{width:100%;height:auto;max-height:66vh;display:block}
+.fan-empty{fill:#eef2e9;stroke:#d6ded0;stroke-width:1}
+.fan-wedge{cursor:pointer;transition:opacity .18s}
+.fan-wedge .fan-cell{stroke:#99aa9c;stroke-width:1.2;transition:fill .18s,stroke .18s,stroke-width .18s}
+.fan-wedge.fan-m .fan-cell{fill:#f3f7f1}
+.fan-wedge.fan-f .fan-cell{fill:#fdf8ee}
+.fan-wedge.fan-u .fan-cell{fill:#f7f5ee}
+.fan-wedge.fan-root circle{fill:var(--green);stroke:#112e23;stroke-width:2}
+.fan-wedge.fan-has-more .fan-cell{stroke-dasharray:4 2}
+.fan-hatch-overlay{pointer-events:none}
+.fan-root-name{fill:#fff;font:600 13px/1.2 var(--serif)}
+.fan-root-yr{fill:#d7e5db;font:11px/1 var(--sans)}
+.fan-lbl{fill:var(--deep);font:600 12px/1 var(--serif);pointer-events:none}
+.fan-lbl-sm{font-size:10px;font-family:var(--sans);font-weight:600}
+.fan-yr{fill:var(--muted);font:10.5px/1 var(--sans);pointer-events:none}
+.fan-svg-box.fan-has-hover .fan-wedge:not(.fan-hover):not(.fan-lit){opacity:.48}
+.fan-wedge.fan-hover .fan-cell,.fan-wedge.fan-lit .fan-cell{stroke:#b37722;stroke-width:2.8}
+.fan-wedge.fan-hover:not(.fan-root) .fan-cell{fill:#fff7e3}
+.fan-wedge:focus-visible{outline:none}
+.fan-wedge:focus-visible .fan-cell,.fan-wedge:focus-visible circle{stroke:#c58131;stroke-width:3.5}
+.fan-info{border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:#fffef9;padding:16px 20px;margin-bottom:14px}
+.fan-card{display:flex;flex-direction:column;gap:10px}
+.fan-card-head{display:flex;align-items:center;gap:12px}
+.fan-card-head :is(img,i){width:46px;height:46px;flex:none;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:#e6eadd;color:var(--green);font:18px var(--serif)}
+.fan-card-head strong{font:22px/1.15 var(--serif);color:var(--deep)}
+.fan-note{margin:0;font-size:14px;color:var(--muted);line-height:1.5}
+.fan-leg-hatch{background:repeating-linear-gradient(45deg,#fdf8ee,#fdf8ee 3px,#c89548 3px,#c89548 5px);border:1px solid #9a6d2a}
+@media(max-width:650px){
+ .fan-svg-box{padding:8px 2px 2px}
+ .fan-info{padding:13px 14px}
+ .fan-card-head strong{font-size:19px}
+}

@@ -1,0 +1,40 @@
+/* PhotoSwipe caption bar, inline PDF.js viewer, and OpenSeadragon deep-zoom scan viewer */
+.pswp__custom-caption{position:fixed;left:0;right:0;bottom:0;z-index:20;pointer-events:auto;background:linear-gradient(transparent,#0e1e18eb 26%);padding:22px 18px 14px;color:#fff}
+.pswp-cap-inner{max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pswp-cap-text{font-size:14px;line-height:1.4;color:#f5f2e9;flex:1 1 260px}
+.pswp-cap-tags{display:flex;gap:6px;flex-wrap:wrap}
+.pswp-tag,.pswp-dl{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;font-size:12.5px;text-decoration:none;border:1px solid #ffffff44;color:#fff;background:#ffffff14}
+.pswp-tag:hover,.pswp-dl:hover{background:#c58131;border-color:#c58131;color:#11261e}
+
+/* PDF.js inline modal (explicit contrast & sizing inside #viewer dialog) */
+.pdfv-shell{display:flex;flex-direction:column;height:86vh;max-height:86vh;width:min(1040px,100%);margin:0 auto;background:#fffef9;color:#183d31;border-radius:8px;overflow:hidden}
+#viewer .pdfv-bar{flex:none;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);background:#fffef9;color:#183d31;flex-wrap:wrap;align-items:center}
+.pdfv-title{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 200px}
+.pdfv-title strong{font:600 16px/1.25 var(--serif);color:#183d31;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pdfv-status{font-size:12px;color:#555046}
+.pdfv-controls{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#viewer .pdfv-controls :is(button,a.chip){font-size:13px;line-height:1.2;padding:6px 11px;border-radius:999px;border:1px solid #c9c8b6;background:#faf8f1;color:#183d31;text-decoration:none;min-height:34px;display:inline-flex;align-items:center}
+#viewer .pdfv-controls :is(button,a.chip):hover:not(:disabled){background:#183d31;color:#fff;border-color:#183d31}
+#viewer .pdfv-controls button:disabled{opacity:.42;cursor:default}
+#viewer .pdfv-controls button.pdfv-close{font-size:22px;line-height:1;padding:4px 10px;border-radius:8px;background:#efeae0;color:#183d31}
+.pdfv-page{font-size:13px;font-weight:600;color:#183d31;padding:0 6px;font-variant-numeric:tabular-nums}
+.pdfv-stage{flex:1;overflow:auto;background:#242926;display:flex;justify-content:center;align-items:flex-start;padding:14px}
+.pdfv-canvas{background:#fff;box-shadow:0 8px 26px #00000055;display:block;max-width:none}
+.pdfv-iframe{width:100%;height:100%;border:0;background:#fff;border-radius:4px}
+@media(max-width:650px){
+ .pdfv-shell{height:88dvh;width:100%}
+ #viewer .pdfv-bar{padding:10px 12px;flex-wrap:wrap}
+ #viewer .pdfv-controls :is(button,a.chip){font-size:12px;padding:5px 9px;min-height:32px}
+}
+
+/* OpenSeadragon deep-zoom inside docviewer */
+.dv-osd-host{position:relative;width:100%;height:62vh;min-height:360px;background:#0c1b16;border-radius:6px;overflow:hidden}
+.osd-stage{width:100%;height:100%}
+.osd-bar{position:absolute;right:10px;top:10px;z-index:5;display:flex;gap:5px}
+.osd-bar button{padding:6px 10px;border-radius:8px;border:1px solid #ffffff38;background:#10241de6;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.osd-bar button:hover{background:#c58131;color:#11261e;border-color:#c58131}
+.osd-callout-box{border:3px solid #e5a13d;background:#e5a13d26;box-shadow:0 0 0 2px #10241d88;border-radius:4px;pointer-events:none}
+.dv-callouts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.dv-callout-btn{padding:5px 10px;border-radius:999px;border:1px solid #ffffff38;background:#ffffff14;color:#f5efe0;font-size:12px;cursor:pointer}
+.dv-callout-btn:hover,.dv-callout-btn.active{background:var(--gold);color:#142820;border-color:var(--gold);font-weight:600}
+.dv-zoom-toggle{margin-left:auto}

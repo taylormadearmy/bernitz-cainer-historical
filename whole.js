@@ -566,10 +566,10 @@
   queueMicrotask(()=>setupWhole(focusId))
   const mode=typeof family!=='undefined'?family:(P.charles?'both':'cainer')
   const jumps=(mode==='cainer'
-   ?[['lee','Lee Cainer'],['solk','Solomon Kanner'],['harrisg','Harris Goldman'],['abramt','Abram Taylor']]
+   ?[['solk','Solomon Kanner'],['harrisg','Harris Goldman'],['abramt','Abram Taylor']]
    :mode==='bernitz'
-   ?[['charles','Charles Bernitz'],['kevin','Kevin Bernitz'],['rosel','Rosel'],['laz','Lazarus']]
-   :[['lee','Lee Cainer'],['kevin','Kevin Bernitz'],['charles','Charles Bernitz'],['solk','Solomon Kanner'],['harrisg','Harris Goldman']]
+   ?[['michel','Michel Bernitz'],['rosel','Rosel Goldschmidt'],['we1','Jacob Wallach'],['laz','Lazarus']]
+   :[['michel','Michel Bernitz'],['solk','Solomon Kanner'],['harrisg','Harris Goldman'],['rosel','Rosel Goldschmidt'],['we1','Jacob Wallach']]
   ).filter(([k])=>okId(k))
   const datalist='<datalist id="wholeNames">'+all.slice(0,3000).map(p=>'<option value="'+esc(p.name)+'">').join('')+'</datalist>'
   return (window.treeNav?window.treeNav('whole',focusId):'')+

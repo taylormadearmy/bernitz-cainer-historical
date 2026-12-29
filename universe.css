@@ -42,5 +42,16 @@
 .uni-help button{text-decoration:underline;text-decoration-color:#b58748;text-underline-offset:4px}
 .uni-stage{overflow:clip}
 @media(prefers-reduced-motion:no-preference){
- .uni-plane .uni-lit{transition:stroke .28s,box-shadow .3s,border-color .3s}
+ .uni-plane .uni-lit,.uni-plane button,.uni-plane path{transition:stroke .22s,box-shadow .22s,border-color .22s,opacity .18s}
 }
+.uni-plane.uni-has-hover button:not(.uni-hover-path):not(.uni-lit){opacity:.36}
+.uni-plane.uni-has-hover path:not(.uni-hover-path):not(.uni-lit){opacity:.25}
+.uni-plane path.uni-hover-path{stroke:#c58131;stroke-width:4.5;opacity:1}
+.uni-plane button.uni-hover-path{border-color:#c58131;box-shadow:0 0 0 3px #c5813166,0 6px 18px #183d3126;opacity:1}
+.uni-hover-pill{position:absolute;left:12px;bottom:12px;z-index:4;background:#183d31eb;color:#fff;padding:6px 12px;border-radius:20px;font-size:13px;font-weight:500;pointer-events:none;max-width:calc(100% - 160px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px #00000028}
+.uni-f3-host{border-radius:15px 15px 0 0;overflow:hidden;border:1px solid var(--line);border-bottom:0;background:#e9eee4;background-image:radial-gradient(#b6c9b98c 1px,transparent 1px);background-size:21px 21px}
+.f3-canvas{width:100%;height:clamp(420px,58vh,740px);--background-color:transparent;--text-color:#183d31;--female-color:#fdf6e7;--male-color:#edf4ee;--genderless-color:#f4f2ea}
+.f3-canvas .card-inner{color:#183d31!important;border:1px solid #bfcab8;box-shadow:0 3px 10px #153e2820}
+.f3-canvas .card-main{box-shadow:0 0 0 3px #c58131!important}
+.f3-canvas path.link{stroke:#758c7c!important;stroke-width:2px!important}
+@media(max-width:650px){.f3-canvas{height:52dvh}.uni-hover-pill{max-width:calc(100% - 104px);font-size:12px}}

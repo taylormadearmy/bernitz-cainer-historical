@@ -1,19 +1,6 @@
-function gordonComparison(){
- const person=(id,label)=>href('bio/'+id,label,'chip')
- return '<section class="gordon-lines" aria-label="Comparison of the two Gilbert sisters’ families">'+
-  '<h3>Follow the two sisters</h3><p>Start with Minnie and Rose. Each row moves forward one generation.</p>'+
-  '<div class="gordon-row">'+person('minnieg','Minnie Gilbert')+person('rosegil','Rose Gilbert')+'</div>'+
-  '<details><summary>Show the proposed Gordon line</summary>'+
-  '<p>Dashed boxes show where the evidence is incomplete. These links are excluded from the tree.</p>'+
-  '<div class="gordon-row"><span>'+person('selwync','Selwyn')+' '+person('geoffc','Geoff')+'</span><span class="gordon-possible">Ruth D Gordon<br><small>Possible daughter of Rose</small></span></div>'+
-  '<div class="gordon-row">'+person('lee','Lee · Geoff’s daughter')+'<span class="gordon-possible">Paul Seidman<br><small>Possible son of Ruth</small></span></div>'+
-  '<div class="gordon-row">'+person('sydney','Sydney · Lee’s daughter')+'<small>One generation below Paul</small></div>'+
-  '<p>If both links hold, Selwyn and Ruth were first cousins. Paul would be Selwyn’s first cousin once removed and Lee’s second cousin. That would make Sydney his second cousin once removed.</p>'+
-  '</details>'+href('relations/rosegil/sydney','See Rose’s recorded relationship to Sydney','link')+'</section>'
-}
+function gordonComparison(){return ''}
 function detective(selected){
  const files=[
- ['gordon','Was Ruth Gordon the daughter of Rose Gilbert?','Two links to check','rosegil hugogor minnieg','Cainer','Ruth D Gordon married Michael Seidman in Manchester in 1964. A 1942 birth for Ruth D Gordon gives Gilbert as the mother’s surname. A later birth for Paul Seidman gives Gordon.','The birth indexes supply surnames. Neither identifies both parents by name.','Check the fathers in Heaton Park 530/5/25 and look for a family record connecting Paul to the couple.'],
  ['schoontje','Was Schoontje Meijer also Schoontje Frank?','Strong evidence','sch jonas nlMG nlReG nlFrank nlBetje','Dutch-registers','Mozes’s second marriage gives both names and identifies his first wife. Rebekka’s records independently connect the names.','The birth town and father’s second name vary in the indexes.','Check the Lommel register for June 1800.'],
  ['anne','Where did Anne mention Rosel and Paul?','Three diary dates','rosel wronker grete','Anne-diaries','Anne mentions Paul twice in her birthday entry. The October reports concern both of them.','The October 1942 reports cannot describe the July 1943 deportation.','Compare the October manuscripts and the separate story from 1943.'],
  ['jonas','When was Jonas Goudsmit born?','Estimate revised','jonas sch eva nlSG nlEM','Dutch-registers','The death index gives age 77 on 18 February 1817 and names both parents.','That puts his birth around 1739 or 1740 if the age is accurate.','Look for an earlier record naming Jonas and his father Samuel.'],
@@ -36,8 +23,9 @@ function detective(selected){
    if(s.length>=16&&(/\?$/.test(s)||/\b(unknown|unsure|unclear|unconfirmed|unidentified|possibly|presumably|I wonder|do not know|not known|unable to|could not|may have|might have|no record|uncertain|not clear)\b/i.test(s)))questions.push({p,s})
   }
  }
- const chosen=files.find(x=>x[0]===selected)
- const card=([id,t,status,ids,book,yes,no,todo])=>'<article class="ds-card">'+small(status)+'<h3>'+href('cases/'+id,esc(t))+'</h3>'+persons(list(ids))+'<p>'+esc(yes)+'</p><p>'+esc(no)+'</p>'+small('Next check')+'<p>'+esc(todo)+'</p>'+href('research/'+book,'Read evidence ↗','link')+'<details><summary>My research notes</summary><textarea style="width:100%;font:inherit" rows="4" aria-label="Private notes" data-case-note="'+id+'"></textarea><small>Local to this browser</small></details></article>'
+ const visibleFiles=files.filter(c=>(!ARCHIVE.isPublic||c[0]!=='gordon')&&list(c[3]).some(id=>Object.hasOwn(P,id)))
+ const chosen=visibleFiles.find(x=>x[0]===selected)
+ const card=([id,t,status,ids,book,yes,no,todo])=>'<article class="ds-card">'+small(status)+'<h3>'+href('cases/'+id,esc(t))+'</h3>'+persons(list(ids).filter(k=>Object.hasOwn(P,k)))+'<p>'+esc(yes)+'</p><p>'+esc(no)+'</p>'+small('Next check')+'<p>'+esc(todo)+'</p>'+href('research/'+book,'Read evidence ↗','link')+'<details><summary>My research notes</summary><textarea style="width:100%;font:inherit" rows="4" aria-label="Private notes" data-case-note="'+id+'"></textarea><small>Local to this browser</small></details></article>'
  queueMicrotask(()=>{
   for(const note of document.querySelectorAll('[data-case-note]')){
    const key='bernitz.case.'+note.dataset.caseNote
@@ -61,6 +49,6 @@ function detective(selected){
   draw()
  })
  return heading('Research desk','Family investigations','Compare what the books say with later evidence. A candidate stays outside the family links until supported.')+
- '<div class="chips">'+href('cases','All cases','chip')+files.map(c=>href('cases/'+c[0],esc(P[list(c[3])[0]].name),'chip')).join('')+'</div><div class="ds-cases">'+(chosen?[chosen]:files).map(card).join('')+(chosen?.[0]==='gordon'?gordonComparison():'')+'</div>'+
+ '<div class="chips">'+href('cases','All cases','chip')+visibleFiles.map(c=>{const firstId=list(c[3]).find(k=>Object.hasOwn(P,k));return href('cases/'+c[0],esc(P[firstId]?.name||c[0]),'chip')}).join('')+'</div><div class="ds-cases">'+(chosen?[chosen]:visibleFiles).map(card).join('')+(!ARCHIVE.isPublic&&chosen?.[0]==='gordon'?gordonComparison():'')+'</div>'+
  '<h2 class="ds-title">Questions in the books</h2><a class="link" href="research/Profile-checks.csv" download>Current profile checks (CSV)</a> · <a class="link" download href="research/Book-contexts.csv">83 names in context (CSV)</a> · <a class="link" href="research/Original-profile-review.csv" download>Original 570 profiles (CSV)</a> · <a class="link" href="research/Book-questions.csv" download>Book passages grouped by wording (CSV)</a><p>Automatic text matches across the editions. Some are rhetorical, duplicated or answered elsewhere. Image-only handwriting needs manual review.</p><div class="ds-bar"><input id="issueFilter" aria-label="Filter passages" placeholder="Surname or phrase"><select id="issueBook" aria-label="Book"><option value="">All books</option>'+Object.entries(books).map(([k,t])=>'<option value="'+k+'">'+t+'</option>').join('')+'</select><output id="issueCount"></output></div><div id="issueList"></div><button class="btn" id="issueMore">More passages</button>'
 }

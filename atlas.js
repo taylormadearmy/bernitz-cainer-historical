@@ -12,11 +12,13 @@ customElements.define('family-atlas', class extends HTMLElement{
       byName.get(name).rows.push(e)
     }
     const places=[...byName.values()].sort((a,b)=>a.name.localeCompare(b.name))
-    const selected=byName.get(this.dataset.place)
+    const rawPlace=this.dataset.place||''
+    const rangeMatch=rawPlace.match(/^range:(\d{4})-(\d{4})$/)
+    const selected=rangeMatch?undefined:byName.get(rawPlace)
     const url=p=>'atlas/'+encodeURIComponent(p.name)
-    const link=p=>href(url(p),esc(p.name)+' <small>'+p.rows.length+'</small>','fa-city')
+    const linkPlace=p=>href(url(p),esc(p.name)+' <small>'+p.rows.length+'</small>','fa-city')
     const areas=['All places',...new Set(places.map(p=>p.area))]
-    let active=selected?.area||areas[0], group=places, zoom=1, centre=null, eraYear=null
+    let active=selected?.area||areas[0], group=places, zoom=1, centre=null, eraYear=rangeMatch?+rangeMatch[2]:null, eraMin=rangeMatch?+rangeMatch[1]:null
     const allYears=events.map(e=>+e[0].slice(0,4)).filter(Boolean)
     const minY=Math.min(...allYears,1820), maxY=Math.max(...allYears,1960)
     this.innerHTML=`
@@ -48,23 +50,35 @@ customElements.define('family-atlas', class extends HTMLElement{
         <div class="fa-content"></div>
       </div>`
     const map=get('.fa-map'), content=get('.fa-content'), choices=get('.fa-choices')
+    const inEra=e=>{const y=+e[0].slice(0,4);return (!eraMin||y>=eraMin)&&(!eraYear||y<=eraYear)}
+    const link=p=>{
+      const cnt=(eraMin||eraYear)?p.rows.filter(inEra).length:p.rows.length
+      return href(url(p),esc(p.name)+' <small>'+cnt+'</small>','fa-city')
+    }
     const index=()=>{
-      const evCount=group.reduce((s,p)=>s+p.rows.filter(e=>!eraYear||+e[0].slice(0,4)<=eraYear).length,0)
-      content.innerHTML=`<div class="label">${group.length} ${group.length===1?'place':'places'} · ${evCount} ${evCount===1?'event':'events'}${eraYear?' through '+eraYear:''}</div>
-        <h2>${active}</h2><div class="fa-list">${group.map(link).join('')}</div>`
+      const evCount=group.reduce((s,p)=>s+p.rows.filter(inEra).length,0)
+      const rangeText=eraMin&&eraYear?` · ${eraMin}–${eraYear}`:eraYear?' through '+eraYear:''
+      content.innerHTML=`<div class="label">${group.length} ${group.length===1?'place':'places'} · ${evCount} ${evCount===1?'event':'events'}${rangeText}</div>
+        <h2>${active}</h2>${group.length?'<div class="fa-list">'+group.map(link).join('')+'</div>':'<p class="hint">No mapped events recorded in this period.</p><button type="button" class="chip" data-era-reset>Show all years</button>'}`
+      const rBtn=content.querySelector('[data-era-reset]')
+      if(rBtn)rBtn.onclick=()=>get('[data-era-all]')?.click()
     }
     const detail=p=>{
-      const yrs=[...new Set(p.rows.map(e=>e[0].slice(0,4)))]
-      content.innerHTML=`<div class="label">${yrs[0]}${yrs.length>1?' – '+yrs.at(-1):''} · ${p.rows.length} ${p.rows.length===1?'event':'events'}</div>
+      const visibleRows=(eraMin||eraYear)?p.rows.filter(inEra):p.rows
+      const rowsToShow=visibleRows.length?visibleRows:p.rows
+      const yrs=[...new Set(rowsToShow.map(e=>e[0].slice(0,4)))]
+      const rangeNote=(eraMin||eraYear)?(visibleRows.length?` · ${visibleRows.length} of ${p.rows.length} in selected period`:' · no events in selected period (showing all)'):''
+      content.innerHTML=`<div class="label">${yrs[0]||''}${yrs.length>1?' – '+yrs.at(-1):''} · ${rowsToShow.length} ${rowsToShow.length===1?'event':'events'}${rangeNote}</div>
         <h2>${esc(p.name)}</h2>
         ${href('timeline/'+encodeURIComponent(p.name),'Open in timeline '+icon('right'),'link')}
-        ${p.rows.map(e=>`<article><time datetime="${esc(e[0])}">${date(e[0])}</time>
+        ${rowsToShow.map(e=>`<article><time datetime="${esc(e[0])}">${date(e[0])}</time>
           <h3>${esc(e[4])}</h3>
-          <div class="chips">${list(e[5]).map(person).join('')}</div>
+          <div class="chips">${list(e[5]).filter(k=>Object.hasOwn(P,k)).map(person).join('')}</div>
           <div class="fa-sources">Sources ${list(e[6]).map(source).join(' ')}</div>
         </article>`).join('')}`
     }
-    let bounds,clusters=[],scaleX,scaleY,showDetail=!!selected
+    let bounds={x:10,y:-35,w:80,h:50},clusters=[],scaleX,scaleY,showDetail=!!selected
+    centre={x:bounds.x,y:bounds.y}
     const fit=points=>{
       const xs=points.map(p=>p.x),ys=points.map(p=>p.y)
       const left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys)
@@ -75,7 +89,7 @@ customElements.define('family-atlas', class extends HTMLElement{
     }
     const draw=()=>{
       const w=map.clientWidth,h=map.clientHeight
-      if(!w||!h)return
+      if(!w||!h||!bounds||!centre)return
       const aspect=Math.cos(bounds.y*Math.PI/180)
       scaleY=Math.min((w-102)/bounds.w/aspect,(h-110)/bounds.h)*zoom
       scaleX=scaleY*aspect
@@ -122,11 +136,11 @@ customElements.define('family-atlas', class extends HTMLElement{
       get('[data-zoom="1"]').disabled=zoom>=8
     }
     const selectRegion=(refit=true)=>{
-      group=places.filter(p=>(active===areas[0]||p.area===active)&&(!eraYear||p.rows.some(e=>+e[0].slice(0,4)<=eraYear)))
+      group=places.filter(p=>(active===areas[0]||p.area===active)&&((!eraYear&&!eraMin)||p.rows.some(inEra)))
       for(const b of this.querySelectorAll('[data-region]'))b.setAttribute('aria-pressed',areas[b.dataset.region]===active)
       const allBtn=get('[data-era-all]'), readout=get('.fa-era-readout'), yLink=get('.fa-era-link')
-      if(allBtn)allBtn.setAttribute('aria-pressed',!eraYear)
-      if(readout)readout.textContent=eraYear?`Through ${eraYear}`:'All years'
+      if(allBtn)allBtn.setAttribute('aria-pressed',!eraYear&&!eraMin)
+      if(readout)readout.textContent=eraMin&&eraYear?`${eraMin} – ${eraYear}`:eraYear?`Through ${eraYear}`:'All years'
       if(yLink){yLink.hidden=!eraYear;if(eraYear)yLink.href='#year/'+eraYear}
       choices.innerHTML=''
       if(showDetail)detail(selected)
@@ -135,9 +149,10 @@ customElements.define('family-atlas', class extends HTMLElement{
       else draw()
     }
     const slider=get('.fa-era-slider'), playBtn=get('[data-era-play]')
+    if(eraYear)slider.value=eraYear
     const stopPlay=()=>{if(this._timer){clearInterval(this._timer);this._timer=null;playBtn.textContent='▶ Play'}}
-    slider.oninput=()=>{stopPlay();eraYear=+slider.value;showDetail=false;selectRegion(false)}
-    get('[data-era-all]').onclick=()=>{stopPlay();eraYear=null;slider.value=maxY;selectRegion(true)}
+    slider.oninput=()=>{stopPlay();eraMin=null;eraYear=+slider.value;showDetail=false;selectRegion(false)}
+    get('[data-era-all]').onclick=()=>{stopPlay();eraMin=null;eraYear=null;slider.value=maxY;selectRegion(true)}
     playBtn.onclick=()=>{
       if(this._timer){stopPlay();return}
       if(!eraYear||eraYear>=maxY)eraYear=minY

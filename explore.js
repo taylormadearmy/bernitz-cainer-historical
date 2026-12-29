@@ -51,7 +51,7 @@ function personTools(id){
   href('bio/'+id,'Reading view (prose only)'),
   '<button type="button" data-reader="'+id+'">Show how others relate to '+esc(P[id].name.split(' ')[0])+'</button>',
   dated?href('timeline/person:'+id,'Life timeline'):'',
-  href('contribute/'+id,'Share a memory or photo'),
+  href('contribute/'+id,'Add a memory or correction'),
   href('book/'+id,'Printable family book'),
   href('desk/'+id,'Research notes'),
   researchLink?researchLink.replace('class="chip"',''):''

@@ -6,7 +6,7 @@ const familyReading = (() => {
   ['Hersfeld and Amsterdam', [0,8]],
   ['The Blum family', [9,4,7]],
   ['Latvian households', [12,17,11,3,15,16,10]],
-  ['The Cainers in Britain', stories.flatMap((s,i)=>cainerTitles.has(s[0])?[i]:[])]
+  ['The Cainers in Britain', stories.flatMap((s,i)=>s&&cainerTitles.has(s[0])?[i]:[])]
  ]
  const pictures = {
   G19:['ev:Rosel-front.jpg','ev:Rosel-addresses.jpg'],
@@ -45,8 +45,9 @@ const familyReading = (() => {
  }
  function tile(i){
   const [title,img,year,family,,,intro] = stories[i]
+  const cover=hasImg(file(img))?'<img loading="lazy" alt="" src="'+esc(imageUrl(img))+'">':''
   return href('story/'+i,
-   '<div class="folio-cover"><img loading="lazy" alt="" src="'+esc(imageUrl(img))+'"><span>'+esc(year)+'</span></div>'+
+   '<div class="folio-cover">'+cover+'<span>'+esc(year)+'</span></div>'+
    small(esc(family))+'<h3>'+esc(title)+'</h3><p>'+esc(intro)+'</p><strong>Read story '+icon('right')+'</strong>','folio-tile')
  }
  function tiles(indices){
@@ -70,21 +71,28 @@ const familyReading = (() => {
   $('#folio-results').innerHTML=tiles(indices)
   document.querySelectorAll('[data-folio-path]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.folioPath===path))
  }
+ function hasImg(id){
+  if(!id)return false
+  if(!ARCHIVE.isPublic)return true
+  if(id.startsWith('ev:'))return (ARCHIVE.publicEvidence||[]).includes(id.slice(3))
+  return Object.hasOwn(media,id)
+ }
  function album(img){
-  const photos=[file(img),...pictures[img]||[]]
+  const photos=[file(img),...pictures[img]||[]].filter(hasImg)
+  if(!photos.length)return ''
   return '<figure class="folio-album">'+photos.map((id,n)=>'<div data-folio-frame="'+n+'" '+(n?'hidden':'')+'>'+photo(id)+'<div class="folio-caption">'+esc(imageTitle(id))+'</div></div>').join('')+
    (photos.length>1?'<div class="folio-strip" role="group" aria-label="Story images">'+photos.map((id,n)=>'<button data-folio-image="'+n+'" aria-pressed="'+(n===0)+'" aria-label="'+esc(imageTitle(id))+'"><img alt="" src="'+esc(imageUrl(id.startsWith('ev:')?id:id.replace(/\.jpg$/,'')))+'"></button>').join('')+'</div>':'')+'</figure>'
  }
  function reader(i){
   if(!stories[i]) return gallery()
   const [title,img,year,family,ids,refs,...body]=stories[i]
-  const people=list(ids)
+  const people=list(ids).filter(k=>Object.hasOwn(P,k))
   let sequenceIds=sequence()
   const filtered=sequenceIds.includes(i)
-  if(!filtered) sequenceIds=stories.map((_,j)=>j).filter(j=>familyStory(stories[j]))
+  if(!filtered) sequenceIds=stories.map((_,j)=>j).filter(j=>stories[j]&&familyStory(stories[j]))
   const pos=sequenceIds.indexOf(i)
   const step=(j,label)=>j===undefined?'<span></span>':href('story/'+j,small(label)+'<h3>'+esc(stories[j][0])+'</h3>')
-  const related=stories.map((s,j)=>({j,shared:list(s[4]).filter(k=>people.includes(k))}))
+  const related=stories.map((s,j)=>({j,shared:s?list(s[4]).filter(k=>people.includes(k)&&Object.hasOwn(P,k)):[]}))
    .filter(r=>r.j!==i && r.shared.length).sort((a,b)=>b.shared.length-a.shared.length).slice(0,3)
   return '<article class="folio"><div class="row">'+href('stories',icon('left')+' Family stories','link')+
    '<span class="folio-count">'+esc(filtered?paths[path][0]:'All stories')+' &nbsp; '+(pos+1)+' / '+sequenceIds.length+'</span></div>'+

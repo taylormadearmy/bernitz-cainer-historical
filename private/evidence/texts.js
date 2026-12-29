@@ -1,1 +1,1 @@
-const savedTexts={};
+window.savedTexts={};

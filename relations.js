@@ -265,13 +265,17 @@
   return '<details class="rf-evidence"><summary>Check the evidence for this path</summary><p>Open each person to read the notes and inspect the sources. Some records cover only part of a life.</p>'+rows+'</details>'
  }
  function storyLinks(ids){
-  const matches=stories.map(([title,,,family,keys],i)=>({title,i,count:list(keys).filter(k=>ids.includes(k)).length})).filter(s=>s.count).sort((a,b)=>b.count-a.count)
+  const matches=stories.map((s,i)=>s?({title:s[0],i,count:list(s[4]).filter(k=>ids.includes(k)).length}):null).filter(s=>s&&s.count).sort((a,b)=>b.count-a.count)
   return matches.length?'<aside>'+small('Stories featuring people on this path')+matches.slice(0,3).map(s=>href('story/'+s.i,esc(s.title)+' '+icon('arrow'),'link')).join('')+'</aside>':''
  }
  window.showRelations=(first,second)=>{
   const v=getVisitor()
-  const a=inFamily(first)?first:(v&&inFamily(v)?v:(family==='cainer'?'lee':'sydney'))
-  const b=inFamily(second)?second:family==='cainer'?(a==='solk'?'lee':'solk'):(a==='charles'?'sydney':'charles')
+  const fallbackA=[v,family==='cainer'?'lee':'sydney',typeof familyRoot!=='undefined'?familyRoot:'','michel','solk','rosel',all[0]?.id].find(id=>id&&inFamily(id))
+  const a=inFamily(first)?first:fallbackA
+  const prefB=family==='cainer'?(a==='solk'?'lee':'solk'):(a==='charles'?'sydney':'charles')
+  const fallbackB=[prefB,'rosel','we1','harrisg','solk','michel',all.find(p=>p.id!==a)?.id].find(id=>id&&id!==a&&inFamily(id))
+  const b=(inFamily(second)&&second!==a)?second:fallbackB
+  if(!a||!b)return heading('Relationship finder','How are they related?','Not enough profiles in this family scope to compare.')
   const options=routes(a,b)
   const route=shortest(a,b)
   const choose=(id,i)=>'<button type="button" class="rf-card" data-rf="'+i+'">'+badge(id,i?'Second person':'First person')+icon('search')+'</button>'
@@ -295,7 +299,7 @@
    (options.length>1?'<div class="rf-tabs" role="group" aria-label="Connections">'+options.map((o,i)=>'<button data-option="'+i+'" aria-pressed="'+(i===0)+'">Path '+(i+1)+' · '+(o.via||o.title)+'</button>').join('')+'</div>':'')+
    options.map(({title,detail,html,ids},i)=>'<div class="rf-view" '+(i?'hidden':'')+'><div class="rf-heading">'+small('According to this tree')+'<h2>'+title+'</h2><p>'+detail+'</p></div><div class="rf-diagram">'+html+'</div><p class="rf-caption">Open a name to see their profile and sources. The diagram follows recorded family links and excludes separate candidate suggestions.</p>'+pathEvidence(ids)+storyLinks(ids||[])+'</div>').join('')+
    (route.length>1?'<details class="rf-beyond"><summary>'+(P[a].spouses.includes(b)?'Are the families connected without this partnership?':'Look for other routes between them')+'</summary><article></article></details>':'')+
-   '<div class="rf-examples">Try '+[['sydney','rosel'],['samch','charles'],['ruth','charles'],['kevin','lee'],['lee','solk'],['geoffc','mosheik']].filter(([x,y])=>inFamily(x)&&inFamily(y)).map(([x,y])=>href(url(x,y),name(x).split(' ')[0]+' &amp; '+name(y).split(' ')[0])).join('')+'</div>'+
+   '<div class="rf-examples">Try '+[['sydney','rosel'],['samch','charles'],['ruth','charles'],['kevin','lee'],['lee','solk'],['geoffc','mosheik'],['michel','rosel'],['rosel','we1'],['solk','harrisg']].filter(([x,y])=>inFamily(x)&&inFamily(y)).slice(0,6).map(([x,y])=>href(url(x,y),name(x).split(' ')[0]+' &amp; '+name(y).split(' ')[0])).join('')+'</div>'+
    '<dialog aria-labelledby="rf-label"><div class="row"><label id="rf-label" for="rf-field"></label><button type="button" aria-label="Close">×</button></div><input type="search" id="rf-field" placeholder="Name or year…" autocomplete="off"><output></output><div class="rf-list"></div></dialog></div>'
  }
 })()

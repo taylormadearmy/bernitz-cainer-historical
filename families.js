@@ -1,6 +1,6 @@
 ﻿const familyMode = new URLSearchParams(location.search).get('family')
 const family = ['cainer','bernitz'].includes(familyMode) ? familyMode : 'both'
-const familyRoot = family==='cainer' ? 'lee' : 'charles'
+const familyRoot = family==='cainer' ? 'solk' : 'michel'
 const familyNames = {both:'Bernitz & Cainer',bernitz:'Bernitz',cainer:'Cainer'}
 const familySide = id => {
  const group = ARCHIVE.queue[id]?.[0] || ''
@@ -11,11 +11,12 @@ const familySide = id => {
 }
 const inFamily = id => Object.hasOwn(ARCHIVE.people,id) &&
  (family==='both'||[family,'both'].includes(familySide(id)))
-const cainerTitles=new Set(cainerCollection.stories.map(s=>s[0]))
-const familyStory = story => family==='both'||(family==='cainer')===cainerTitles.has(story[0])
+const cainerTitles=new Set(cainerCollection.stories.filter(Boolean).map(s=>s[0]))
+const familyStory = story => Boolean(story)&&(family==='both'||(family==='cainer')===cainerTitles.has(story[0]))
 for(const item of cainerCollection.stories){
+ if(!item)continue
  if(item[1]==='virbalis-map.svg')item[1]='ev:virbalis-map.svg'
- if(!stories.some(s=>s[0]===item[0]))stories.push(item)
+ if(!stories.some(s=>s&&s[0]===item[0]))stories.push(item)
 }
 for(const item of cainerCollection.events){
  const pos=events.findIndex(e=>e[0]===item[0]&&e[1]===item[1]&&e[5].split(' ')[0]===item[5].split(' ')[0])
@@ -39,13 +40,13 @@ function familyNavigation(){
  document.title=document.title.replace('Bernitz Family Archive',title+' Family Archive')
  document.querySelector('.brand span').textContent=title
  const links=document.querySelector('#families')
- const personViews=['tree','whole','ancestors','descendants','bio','universe','book']
+ const personViews=['tree','whole','ancestors','descendants','bio','universe','fan','book']
  links.replaceChildren()
  for(const [mode,label] of Object.entries(familyNames)){
   const link=document.createElement('a')
   link.textContent=mode==='both'?'Both families':label
   let path=location.hash
-  const root=mode==='cainer'?'lee':mode==='bernitz'?'kevin':key||'lee'
+  const root=mode==='cainer'?'solk':mode==='bernitz'?'michel':key||'michel'
   if(personViews.includes(section)){
    const keep=key&&P[key]&&(mode==='both'||[mode,'both'].includes(familySide(key)))
    path=section+'/'+(keep?key:root)

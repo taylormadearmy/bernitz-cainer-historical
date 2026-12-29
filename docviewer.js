@@ -11,7 +11,12 @@ window.documentViewer=(()=>{
    people:['myEv3','myJac','myBel'],
    finding:'Resolves the conflicting death dates: the original form unambiguously records 13 September 1942 (13. IX. 1942) at 6 p.m., examined at 18:40 the same evening, rather than Nickel’s printed 23 September. It also preserves her last Frankfurt address, Wöhlerstraße 6.',
    sides:[
-    {label:'Death notice (front)',img:'ev:Terezin-Eva-Wolf-82586.jpg',caption:'Original Terezín Todesfallanzeige for Eva Wolf geb. Meyberg, dated 13 September 1942.'}
+    {label:'Death notice (front)',img:'ev:Terezin-Eva-Wolf-82586.jpg',caption:'Original Terezín Todesfallanzeige for Eva Wolf geb. Meyberg, dated 13 September 1942.',
+     callouts:[
+      {label:'Name & Transport XII/1',box:[0.05,0.14,0.9,0.16]},
+      {label:'Frankfurt address & Birth',box:[0.05,0.28,0.9,0.18]},
+      {label:'Death date 13. IX. 1942',box:[0.05,0.48,0.9,0.22]}
+     ]}
    ],
    original:[
     'Name: Wolf Eva geb. Meyberg · Vorname: Eva · Tr. Nr.: XII/1 993 (988 gestrichen)',
@@ -41,7 +46,12 @@ window.documentViewer=(()=>{
    people:['fmSara','fmGerson'],
    finding:'Visually verifies Sara Moses Lorsch’s Frielendorf birthplace (29 May 1861), her last address in Darmstadt (Eschollbrückestraße 41), her Theresienstadt quarters (L 421, room 10), and her death on 23 November 1942 at 2 p.m.',
    sides:[
-    {label:'Death notice (front)',img:'ev:Terezin-Sara-Lorsch-89183.jpg',caption:'Original Terezín Todesfallanzeige for Sara Lorsch geb. Moses, dated 23 November 1942.'}
+    {label:'Death notice (front)',img:'ev:Terezin-Sara-Lorsch-89183.jpg',caption:'Original Terezín Todesfallanzeige for Sara Lorsch geb. Moses, dated 23 November 1942.',
+     callouts:[
+      {label:'Name & Transport XVII/1',box:[0.05,0.14,0.9,0.16]},
+      {label:'Frielendorf birth & Darmstadt',box:[0.05,0.28,0.9,0.20]},
+      {label:'Death 23.11.1942',box:[0.05,0.50,0.9,0.22]}
+     ]}
    ],
    original:[
     'Name: Lorsch geb. Moses · Vorname: Sara · Tr. Nr.: XVII/1-1137 · Sterbematrik: 12902',
@@ -71,7 +81,12 @@ window.documentViewer=(()=>{
    people:['tmKat','tmWur','tmAal','tmEls','tmNus'],
    finding:'Red crayon “tr 16-2-43” across both original cards confirms the 16 February 1943 Westerbork–Auschwitz transport, settling the conflicting Sobibor note in the Bad Hersfeld list. The cards also preserve Käthe’s seamstress work, trilingual commercial education, transfer to Westerbork on 28 November 1942, failed petitions, and Barrack 64 Red Cross letter on 27 January 1943.',
    sides:[
-    {label:'Card 1 · Front',img:'ev:Arolsen-130404141-1.jpg',caption:'Joodsche Raad card K 219: address, husband Izaak, daughter Aaltje, JCB seamstress work, Westerbork date 28.11.42, red crayon tr 16-2-43.'},
+    {label:'Card 1 · Front',img:'ev:Arolsen-130404141-1.jpg',caption:'Joodsche Raad card K 219: address, husband Izaak, daughter Aaltje, JCB seamstress work, Westerbork date 28.11.42, red crayon tr 16-2-43.',
+     callouts:[
+      {label:'Name & Hersfeld birth',box:[0.04,0.06,0.92,0.22]},
+      {label:'Red crayon tr 16-2-43',box:[0.35,0.18,0.55,0.34]},
+      {label:'JCB seamstress & education',box:[0.04,0.50,0.92,0.42]}
+     ]},
     {label:'Card 1 · Back',img:'ev:Arolsen-130404141-2.jpg',caption:'Reverse of Card 1 with filing annotations (11017, RR).'},
     {label:'Card 2 · Front',img:'ev:Arolsen-130404141-3.jpg',caption:'Joodsche Raad card K 185: dated petition entries from 28 Nov to 9 Dec 1942 and red crayon tr 16-2-43.'},
     {label:'Card 2 · Back',img:'ev:Arolsen-130404141-4.jpg',caption:'Reverse of Card 2: “Am 27.I.43. bar 64 (Roodekruisbrief)”.'}
@@ -181,7 +196,11 @@ window.documentViewer=(()=>{
    people:['solk','mosheik','leahk'],
    finding:'Preserves Solomon Kanner’s Hebrew patronymic—Shlomo son of Moshe Yisrael (שלומא ב״ר משה ישראל)—and age 48 at death, providing the key patronymic match to Moise Strul in the 1889 Botoșani marriage index.',
    sides:[
-    {label:'Headstone photograph',img:'ev:Kanner-Solomon-1912.png',caption:'Solomon Kanner’s 1912 gravestone at Blackley Jewish Cemetery, Section 4, Manchester.'}
+    {label:'Headstone photograph',img:'ev:Kanner-Solomon-1912.png',caption:'Solomon Kanner’s 1912 gravestone at Blackley Jewish Cemetery, Section 4, Manchester.',
+     callouts:[
+      {label:'Hebrew patronymic',box:[0.18,0.22,0.64,0.24]},
+      {label:'English inscription (1912)',box:[0.15,0.48,0.70,0.34]}
+     ]}
    ],
    original:[
     'Hebrew: שלומא ב״ר משה ישראל (Shlomo bar Moshe Yisrael)',
@@ -216,29 +235,98 @@ window.documentViewer=(()=>{
   }
  ]
 
+ const availableDocs=()=>{
+  if(!ARCHIVE.isPublic)return DOCS
+  const pubEv=new Set(ARCHIVE.publicEvidence||[])
+  return DOCS.map(d=>{
+   const sides=d.sides.filter(s=>s.img.startsWith('ev:')?pubEv.has(s.img.slice(3)):Boolean(media[s.img]))
+   return sides.length?{...d,sides}:null
+  }).filter(Boolean)
+ }
  window.docByPerson={}
- for(const d of DOCS)for(const pid of d.people)(window.docByPerson[pid]??=[]).push(d)
+ for(const d of availableDocs())for(const pid of d.people)(window.docByPerson[pid]??=[]).push(d)
+ let activeOsd=null,osdSeq=0
+ window.closeDocViewer=()=>{
+  osdSeq++
+  if(activeOsd){activeOsd.destroy();activeOsd=null}
+ }
  function bind(doc){
   const pane=document.querySelector('.dv-scan-pane')
   if(!pane)return
   const img=pane.querySelector('.dv-scan-btn img')
   const btn=pane.querySelector('.dv-scan-btn')
   const cap=pane.querySelector('.dv-scan-cap')
-  pane.querySelectorAll('.dv-side-btn').forEach((b,idx)=>{
+  const osdHost=pane.querySelector('.dv-osd-host')
+  const zoomToggle=pane.querySelector('.dv-zoom-toggle')
+  const calloutBar=pane.querySelector('.dv-callouts')
+  let activeSide=0,deepOn=false
+
+  async function syncDeep(focusBox=null,focusLabel=''){
+   const seq=++osdSeq
+   const s=doc.sides[activeSide]
+   const src=s.img.startsWith('ev:')?evidencePath(s.img):'private/images/'+s.img
+   if(activeOsd){activeOsd.destroy();activeOsd=null}
+   if(!deepOn){
+    btn.hidden=false;osdHost.hidden=true
+    if(zoomToggle){zoomToggle.textContent='Deep zoom ⊕';zoomToggle.setAttribute('aria-pressed','false')}
+    return
+   }
+   btn.hidden=true;osdHost.hidden=false
+   if(zoomToggle){zoomToggle.textContent='Standard view';zoomToggle.setAttribute('aria-pressed','true')}
+   const handle=await window.mountDeepZoom?.(osdHost,src)
+   if(seq!==osdSeq||!osdHost.isConnected){if(handle)handle.destroy();return}
+   if(!handle){
+    deepOn=false;btn.hidden=false;osdHost.hidden=true
+    if(zoomToggle){zoomToggle.textContent='Deep zoom ⊕';zoomToggle.setAttribute('aria-pressed','false')}
+    return
+   }
+   activeOsd=handle
+   if(focusBox){
+    activeOsd.osd.addOnceHandler('open',()=>{if(seq===osdSeq&&activeOsd===handle)handle.focusCrop(focusBox,focusLabel)})
+   }
+  }
+  function renderCallouts(){
+   const s=doc.sides[activeSide],cs=s.callouts||[]
+   if(!calloutBar)return
+   if(!cs.length){calloutBar.innerHTML='';return}
+   calloutBar.innerHTML='<span style="font-size:11px;color:#cfd9d1;letter-spacing:.8px;text-transform:uppercase">Inspect:</span>'+
+    cs.map((c,i)=>`<button type="button" class="dv-callout-btn" data-ci="${i}">${esc(c.label)}</button>`).join('')+
+    '<button type="button" class="dv-callout-btn" data-ci="-1">Full scan</button>'
+   calloutBar.querySelectorAll('.dv-callout-btn').forEach(cb=>{
+    cb.onclick=async()=>{
+     const ci=+cb.dataset.ci
+     calloutBar.querySelectorAll('.dv-callout-btn').forEach(x=>x.classList.toggle('active',x===cb))
+     if(ci<0){if(activeOsd)activeOsd.focusCrop(null);return}
+     const c=cs[ci]
+     if(!deepOn){deepOn=true;await syncDeep(c.box,c.label)}
+     else if(activeOsd)activeOsd.focusCrop(c.box,c.label)
+    }
+   })
+  }
+  if(zoomToggle){
+   zoomToggle.onclick=()=>{deepOn=!deepOn;syncDeep()}
+  }
+  pane.querySelectorAll('.dv-side-btn:not(.dv-zoom-toggle)').forEach((b,idx)=>{
    b.onclick=()=>{
+    activeSide=idx
     const s=doc.sides[idx]
-    pane.querySelectorAll('.dv-side-btn').forEach(x=>x.classList.toggle('active',x===b))
+    pane.querySelectorAll('.dv-side-btn:not(.dv-zoom-toggle)').forEach(x=>x.classList.toggle('active',x===b))
     const src=s.img.startsWith('ev:')?evidencePath(s.img):'private/images/'+s.img
     img.src=src
     img.alt=s.caption
     btn.dataset.photo=s.img
     cap.textContent=s.caption
+    renderCallouts()
+    if(deepOn)syncDeep()
    }
   })
+  renderCallouts()
  }
 
  return function renderDocViewer(docId){
-  const doc=DOCS.find(d=>d.id===docId)||DOCS[0]
+  const listDocs=availableDocs()
+  if(!listDocs.length)return heading('Primary Source Viewer','Documents & Transcriptions','Preserved document scans are included in the private family archive.')
+  const doc=listDocs.find(d=>d.id===docId)||listDocs[0]
   const first=doc.sides[0]
   const firstSrc=first.img.startsWith('ev:')?evidencePath(first.img):'private/images/'+first.img
   setTimeout(()=>bind(doc),0)
@@ -250,14 +338,19 @@ window.documentViewer=(()=>{
     ${heading('Primary Source Viewer','Documents & Transcriptions','Inspect preserved original scans side by side with German/Dutch readings, English translations, and archival provenance. Select any scan to zoom.')}
    </div>
    <div class="dv-tabs" role="tablist" aria-label="Choose a preserved document">
-    ${DOCS.map(d=>href('documents/'+d.id,esc(d.short)+'<small>'+esc(d.date)+'</small>','dv-tab'+(d.id===doc.id?' active':''))).join('')}
+    ${listDocs.map(d=>href('documents/'+d.id,esc(d.short)+'<small>'+esc(d.date)+'</small>','dv-tab'+(d.id===doc.id?' active':''))).join('')}
    </div>
    <div class="dv-split">
     <div class="dv-scan-pane">
-     ${doc.sides.length>1?`<div class="dv-side-bar" role="group" aria-label="Document sides">${doc.sides.map((s,i)=>`<button class="dv-side-btn${i===0?' active':''}">${esc(s.label)}</button>`).join('')}</div>`:''}
+     <div class="dv-side-bar" role="group" aria-label="Document sides and zoom">
+      ${doc.sides.length>1?doc.sides.map((s,i)=>`<button type="button" class="dv-side-btn${i===0?' active':''}">${esc(s.label)}</button>`).join(''):''}
+      <button type="button" class="dv-side-btn dv-zoom-toggle" aria-pressed="false">Deep zoom ⊕</button>
+     </div>
      <button class="dv-scan-btn" data-photo="${esc(first.img)}" aria-label="Zoom ${esc(first.label)}">
       <img src="${esc(firstSrc)}" alt="${esc(first.caption)}">
      </button>
+     <div class="dv-osd-host" hidden></div>
+     <div class="dv-callouts"></div>
      <div class="dv-scan-cap">${esc(first.caption)}</div>
     </div>
     <div class="dv-text-pane">

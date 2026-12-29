@@ -1,4 +1,72 @@
 const {people:P,pages,media,files,ocr,world,report,reviews}=ARCHIVE
+window.savedTexts=window.savedTexts||{}
+const loadedChunks=new Set(ARCHIVE.chunked?[]:['books','research','ocr','world'])
+const chunkPromises={}
+window.__ARCHIVE_CHUNK=(name,payload)=>{
+ if(payload.pages){pages.push(...payload.pages);for(const x of payload.pages)pg[x.id]=x;rebuildBookIndex();if(window.invalidateAlbumCache)window.invalidateAlbumCache()}
+ if(payload.samples)Object.assign(ARCHIVE.samples,payload.samples)
+ if(payload.reviews)Object.assign(reviews,payload.reviews)
+ if(payload.report)Object.assign(report,payload.report)
+ if(payload.ocr){Object.assign(ocr,payload.ocr);for(const x of pages)delete x.index}
+ if(payload.world)world.push(...payload.world)
+ loadedChunks.add(name)
+}
+const CHUNK_SRC={books:'private/chunks/books.js',research:'private/chunks/research.js',ocr:'private/chunks/ocr.js',world:'private/chunks/world.js',texts:'private/evidence/texts.js'}
+function loadChunk(name){
+ if(loadedChunks.has(name))return Promise.resolve()
+ if(name==='texts'&&Object.keys(window.savedTexts).length){loadedChunks.add('texts');return Promise.resolve()}
+ if(chunkPromises[name])return chunkPromises[name]
+ const src=CHUNK_SRC[name]
+ if(!src)return Promise.resolve()
+ return chunkPromises[name]=new Promise((resolve,reject)=>{
+  const s=document.createElement('script')
+  s.src=src
+  s.onload=()=>{
+   if(name==='texts'){
+    if(window.savedTexts&&typeof window.savedTexts==='object'){loadedChunks.add('texts');resolve()}
+    else{delete chunkPromises[name];reject(new Error('Invalid texts chunk'))}
+    return
+   }
+   if(loadedChunks.has(name))resolve()
+   else{delete chunkPromises[name];reject(new Error('Chunk did not register: '+name))}
+  }
+  s.onerror=()=>{delete chunkPromises[name];s.remove();reject(new Error('Failed to load archive chunk: '+name))}
+  document.head.appendChild(s)
+ })
+}
+const loadedScripts=new Map(),loadedStyles=new Set()
+window.ensureScript=src=>{
+ if(loadedScripts.has(src))return loadedScripts.get(src)
+ const p=new Promise((resolve,reject)=>{
+  const s=document.createElement('script')
+  s.src=src;s.onload=resolve;s.onerror=reject
+  document.head.appendChild(s)
+ })
+ loadedScripts.set(src,p);return p
+}
+window.ensureStyle=href=>{
+ if(loadedStyles.has(href))return Promise.resolve()
+ loadedStyles.add(href)
+ return new Promise(resolve=>{
+  const l=document.createElement('link')
+  l.rel='stylesheet';l.href=href;l.onload=resolve;l.onerror=resolve
+  document.head.appendChild(l)
+ })
+}
+window.ensureChunks=names=>Promise.all(names.map(loadChunk))
+window.ensureAllChunks=()=>window.ensureChunks(['books','research','ocr','world','texts'])
+function routeChunks(sec,k){
+ if(sec==='source')return ['texts']
+ if(sec==='atlas'||sec==='journeys')return ['world']
+ if(sec==='research')return ['research']
+ if(sec==='questions')return ['books','research']
+ if(sec==='desk'||sec==='library'||sec==='cases'||sec==='documents'||sec==='book')return ['books']
+ if(sec==='read'||sec==='gallery'||sec==='photos')return ['books','ocr']
+ if(sec==='ask')return ['books','research','ocr']
+ if(sec==='bio')return ARCHIVE.isPublic?['research']:['books','research']
+ if(sec==='tree')return (!ARCHIVE.isPublic&&ARCHIVE.bookPages?.[k||familyRoot]?.length)?['books']:[]
+ return []
+}
 const $=s=>document.querySelector(s), main=$('main'),search=$('#search'),viewer=$('#viewer'),query=$('#query')
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replaceAll('ß','ss').replace(/[^a-z0-9]+/g,' ').trim()
@@ -18,8 +86,8 @@ const moreTabs=[['memorial','Holocaust Memorial'],['atlas','Map & places'],['tim
 const href=(url,content,c='')=>'<a class="'+c+'" href="#'+esc(url)+'">'+content+'</a>'
 const small=s=>'<div class="label">'+s+'</div>'
 const heading=(label,title,desc='')=>small(label)+'<h1>'+esc(title)+'</h1>'+(desc?'<p class="intro">'+esc(desc)+'</p>':'')
-const photo=(id,c='')=>{const ev=id.startsWith('ev:'),src=ev?evidencePath(id):'private/images/'+id,alt=ev?id.slice(3).replace(/\.[^.]+$/,'').replaceAll('-',' '):media[id][0];return '<button class="photo '+c+'" data-photo="'+id+'" aria-label="Enlarge '+esc(alt)+'"><img loading="lazy" src="'+src+'" alt="'+esc(alt)+'">'+icon('zoom')+'</button>'}
-const thumb=id=>'<img loading="lazy" src="private/thumbs/'+id+'.jpg" alt="'+esc(media[id][0])+'">'
+const photo=(id,c='')=>{const ev=id.startsWith('ev:'),src=ev?evidencePath(id):'private/images/'+id,alt=ev?id.slice(3).replace(/\.[^.]+$/,'').replaceAll('-',' '):(media[id]?.[0]||id);return '<button class="photo '+c+'" data-photo="'+id+'" aria-label="Enlarge '+esc(alt)+'"><img loading="lazy" src="'+src+'" alt="'+esc(alt)+'">'+icon('zoom')+'</button>'}
+const thumb=id=>'<img loading="lazy" src="private/thumbs/'+id+'.jpg" alt="'+esc(media[id]?.[0]||'')+'">'
 const ext={SPI02:'https://www.seattlepi.com/news/article/forget-golf-s-stodgy-image-these-days-it-s-hip-1094196.php',CAN09:'https://www.legacy.com/us/obituaries/seattletimes/name/robert-canfield-obituary?id=28539452',PLAS:'https://myfamilysearch.net/getperson.php?personID=I3946&tree=2005217a',PISA:'https://myfamilysearch.net/getperson.php?personID=I3950&tree=2005217a',RUDH:'https://myfamilysearch.net/getperson.php?personID=I4714&tree=2005217a',THK:'https://myfamilysearch.net/getperson.php?personID=I4745&tree=2005217a',MILFS:'https://ancestors.familysearch.org/en/KG7K-CDB/milton-herzenberg-1917-1971',UM83:'http://usdine.free.fr/marriagesaizputeeightyoneetc.html',AZB60:'https://raduraksti.arhivi.lv/objects/1:4:13:2022:2023:7697',AZM83:'https://raduraksti.arhivi.lv/objects/1:4:13:2022:2023:7785',AZM86:'https://raduraksti.arhivi.lv/objects/1:4:13:2022:2023:7794',USD:'http://usdine.free.fr/birthsaizputefiftysevenetc.html',THER:'https://myfamilysearch.net/getperson.php?personID=I4743&tree=2005217a',KG63:'https://dom.lndb.lv/data/obj/file/21786061.pdf#page=7',KG82:'https://dom.lndb.lv/data/obj/file/22518639.pdf#page=7',DOM7:'https://www.aizputesmuzejs.lv/en/atmodas-street/atmodas-street-no-7',LG40A:'https://www.thegazette.co.uk/London/issue/34923/page/5047',LG40B:'https://www.thegazette.co.uk/London/issue/34947/page/5555',LG44:'https://www.thegazette.co.uk/London/issue/36764/supplement/4903',LG45:'https://www.thegazette.co.uk/London/issue/37015/supplement/1831',PR54:'https://probatesearch.service.gov.uk/',PR65:'https://probatesearch.service.gov.uk/',PR70:'https://probatesearch.service.gov.uk/',PR83:'https://probatesearch.service.gov.uk/',PR85:'https://probatesearch.service.gov.uk/',PR18:'https://probatesearch.service.gov.uk/',BMD:'https://www.freebmd.org.uk/',LBMD:'https://www.lancashirebmd.org.uk/',YBMD:'https://www.yorkshirebmd.org.uk/',FC71G:'https://www.freecen.org.uk/search_records/5906f871e9379091b18320dc/harris-goldman-1871-yorkshire-west-riding-north-leeds-1851-',FC91G:'https://www.freecen.org.uk/search_records/68912d7ab18f7c953d60c790/charlie-goldman-1891-yorkshire-west-riding-leeds-1886-',FC91S:'https://www.freecen.org.uk/search_records/68c0a7deb18f7c05b9c5297b/simon-goldman-1891-yorkshire-west-riding-leeds-1822-',LJDB:'https://www.british-jewry.org.uk/leedsjewry/familygroup.php?familyID=F00000516&tree=1',LJSP:'https://www.british-jewry.org.uk/leedsjewry/familygroup.php?familyID=F00000517&tree=1',JCRD:'https://www.jewishgen.org/jcr-uk/Community/Leeds/cemeteries/Hill%20Top%20Cemeteries/Burial_1326.htm',JCRP:'https://www.jewishgen.org/jcr-uk/Community/Leeds/cemeteries/Hill%20Top%20Cemeteries/Burial_1230.htm',JCRN:'https://www.jewishgen.org/jcr-uk/Community/Leeds/cemeteries/New%20Farnley%20Cemetery/Burial_NF_O_551.htm',JCRR:'https://www.jewishgen.org/jcr-uk/Community/Leeds/cemeteries/New%20Farnley%20Cemetery/Burial_NF_POD_53.htm',JCRM:'https://www.jewishgen.org/jcr-uk/Community/Leeds/cemeteries/New%20Farnley%20Cemetery/Burial_NF_H_377.htm',CHRC:'https://find-and-update.company-information.service.gov.uk/company/00880814',JC73:'https://www.thejc.com/news/yom-kippur-war-50-years-on-veteran-says-israeli-soldiers-were-unprepared-for-conflict-vm6cc4bk',WIG:'https://www.jscn.org.uk/',GENIC:'https://www.geni.com/search?search_type=people&names=Cainer',JGLIT:'https://www.litvaksig.org/search-ald/',JGROM:'https://www.jewishgen.org/databases/Romania/',JOWK:'https://www.jewishgen.org/databases/cemetery/jowbr.php?rec=J_ENGLAND_0074735',GMPM:'https://www.jewishgen.org/databases/UK/',JGLC:'https://www.jewishgen.org/databases/UK/',PIL47:'https://myfamilysearch.net/getperson.php?personID=I3955&tree=2005217a',PIL19:'https://myfamilysearch.net/getperson.php?personID=I3962&tree=2005217a',PILN:'https://myfamilysearch.net/getperson.php?personID=I3994&tree=2005217a',"AZ42":"https://www.aizputesmuzejs.lv/en/tebras-street/tebras-baznicas-curch-street","AZ48":"https://www.aizputesmuzejs.lv/lv/pilsetas-gramata/aizputes-pilsetas-gramata/322-336-lapas/326-327-lapaspuse","AZ12":"https://www.aizputesmuzejs.lv/en/atmodas-street/atmodas-street-no-12-10","AZ5":"https://www.aizputesmuzejs.lv/en/home-page/149-liepajas-street/536-liepajas-street-house-no-5","AZ1":"https://www.aizputesmuzejs.lv/lv/pasta-iela/1-pasta-ielas-nami-nr-1-3-5-2-un-6","HZ34":"https://www.jewishgen.org/courland/hasenp_a-b.htm","DD24":"https://dom.lndb.lv/data/obj/file/16524525.pdf#page=12","HH24":"https://dom.lndb.lv/data/obj/file/16524525.pdf#page=30","DN34":"https://dom.lndb.lv/data/obj/file/1156476.pdf#page=3",LD575:'https://dom.lndb.lv/data/obj/file/17482798.pdf#page=43',LD116:'https://dom.lndb.lv/data/obj/file/17482798.pdf#page=11',LV35:'https://dom.lndb.lv/data/obj/file/1175152.pdf#page=3',LVX:'https://dom.lndb.lv/data/obj/file/1228366.pdf#page=4',LV36:'https://dom.lndb.lv/data/obj/file/1300087.pdf?attach=true#page=3',BH:'https://stolpersteine.hersfeld.hassia-judaica.de/files/HEF_Stolperstein_2011.pdf#page=24',CZ:'https://www.holocaust.cz/en/database-of-victims/victim/12384-lina-goldschmidt/',HS:'https://www.hassia-judaica.de/Orte/Hersfeld/Holocaustopfer/hersfeld_holocaustopfer.pdf',AH:'https://research.annefrank.org/en/onderwerpen/89469df2-3208-41fd-9879-91b89fde3a21/',JM:'https://www.joodsmonument.nl/nl/page/189963/rosel-wronker-goldschmidt',LJ:'https://esat.sun.ac.za/index.php/Lew_James',F:'https://www.alemannia-judaica.de/images/Images%20403/Frielendorf%20Synagoge%20GebReg%20Zweites%20Register.pdf',E:'https://www.alemannia-judaica.de/images/Images%20403/Frielendorf%20Synagoge%20GebReg%20Erstes%20Register.pdf',M:'https://www.alemannia-judaica.de/images/Images%20403/Frielendorf%20Synagoge%20TrauReg.pdf',D:'https://alemannia-judaica.de/images/Images%20403/Frielendorf%20Synagoge%20SterbReg.pdf',AF:'https://research.annefrank.org/en/personen/e20d1efd-96fa-496b-b03b-64328397e1d3/',AP:'https://research.annefrank.org/en/personen/5f3181dc-d176-4149-869f-287107256e93/',K:'https://www.synagoge-voehl.de/images/pdf/lk/kor/Goldschmidt_Grete.pdf',KS:'https://kobra.uni-kassel.de/server/api/core/bitstreams/b99b8d90-933a-448c-9be1-ebeb80d4a47d/content#page=182',H:'https://arcinsys.hessen.de/arcinsys/list.action?nodeid=g256197&page=1'}
 const additionalSources={
  TRNC:['New College Record · pp. 147–148','https://www.new.ox.ac.uk/sites/default/files/2024-04/NC_Record_WEB%20v2.pdf#page=148'],
@@ -92,7 +160,7 @@ const additionalSources={
  MNR11:['David · Minnesota Star Tribune','https://obituaries.startribune.com/obituary/david-raskin-1090486218'],
  LEAHBIO:['Leah · Leeds records','https://www.british-jewry.org.uk/leedsjewry/getperson.php?personID=I0002924&tree=1'],
  JACBIO:['Jacob · Leeds records','https://www.british-jewry.org.uk/leedsjewry/getperson.php?personID=I0004288&tree=1'],
- CARLCH:['Carl Priceman · appointments','https://find-and-update.company-information.service.gov.uk/officers/xY6lFD3eHnBg0oUHEUje7C-Ztgc/appointments'],
+ CARLCH:['[living relative] · appointments','https://find-and-update.company-information.service.gov.uk/officers/xY6lFD3eHnBg0oUHEUje7C-Ztgc/appointments'],
  LEEDSMI:['Leeds cemetery master index','https://www.jewishgen.org/jcr-uk/Community/Leeds/cemeteries/Cemetery_Master_Index.htm'],
  YKSYN:['Leeds · synagogue marriages','https://www.yorkshirebmd.org.uk/marriagesearch.php'],
  YKBR:['Yorkshire · birth registers','https://www.yorkshirebmd.org.uk/birthsearch.php'],
@@ -347,7 +415,7 @@ function home(){
   main.innerHTML='<section class="hero"><div class="wrap heroInner"><div class="welcome">'+small('Botoșani · Leeds · Manchester')+'<h1>The Cainer<br><em>Family Archive</em></h1><p>Follow the Kanner, Gross, Gilbert, Goldman and Taylor families through generations.</p><div class="actions"><button class="btn gold" data-directory>'+icon('search')+'Find someone in the family</button>'+href('tree/lee',icon('tree')+'Browse the tree','btn ghost')+href('relations','How are we related?','btn ghost')+'</div></div><div id="album">'+photo('ev:Kanner-Solomon-1912.png','heroimg')+'<p>Solomon Kanner · Blackley, 1912</p></div></div></section>'+exploreHome()+'<section class="wrap block"><h2>Family stories</h2>'+cards()+'<p style="margin-top:28px">'+href('discover','Explore all archive tools ↗','link')+'</p></section>'
   return
  }
- main.innerHTML='<section class="hero"><div class="wrap heroInner"><div class="welcome">'+small('The research of Charles Bernitz')+'<h1>'+esc(familyNames[family])+'<br><em>Family Archive</em></h1><p>Follow family connections from Europe to Britain, South Africa and beyond.</p><div class="actions"><button class="btn gold" data-directory>'+icon('search')+'Find someone in the family</button>'+href('tree/charles',icon('tree')+'Browse the tree','btn ghost')+href('relations','How are we related?','btn ghost')+'</div></div><div id="album"></div></div></section><section class="wrap block"><div class="row"><h2>Family stories</h2>'+href('stories','All stories '+icon('right'),'link')+'</div>'+cards(4)+'<p style="margin-top:28px">'+href('discover','Explore all archive tools ↗','link')+'</p></section>'
+ main.innerHTML='<section class="hero"><div class="wrap heroInner"><div class="welcome">'+small('The research of Historical archive')+'<h1>'+esc(familyNames[family])+'<br><em>Family Archive</em></h1><p>Follow family connections from Europe to Britain, South Africa and beyond.</p><div class="actions"><button class="btn gold" data-directory>'+icon('search')+'Find someone in the family</button>'+href('tree/charles',icon('tree')+'Browse the tree','btn ghost')+href('relations','How are we related?','btn ghost')+'</div></div><div id="album"></div></div></section><section class="wrap block"><div class="row"><h2>Family stories</h2>'+href('stories','All stories '+icon('right'),'link')+'</div>'+cards(4)+'<p style="margin-top:28px">'+href('discover','Explore all archive tools ↗','link')+'</p></section>'
  showSlide()
  main.querySelector(".hero").insertAdjacentHTML("afterend",exploreHome())
 }
@@ -384,6 +452,7 @@ window.treeNav=(mode,id)=>{
  const primary=[
   ['tree','tree/'+k,'Profile'],
   ['universe','universe/'+k,'Tree'],
+  ['fan','fan/'+k,'Fan'],
   ['people','people','Directory']
  ]
  const extra=[
@@ -391,7 +460,7 @@ window.treeNav=(mode,id)=>{
   ['ancestors','ancestors/'+k,'Ancestors chart'],
   ['descendants','descendants/'+k,'Descendants chart']
  ]
- if(family!=='bernitz')extra.push(['progress','progress','Lee’s ancestors'])
+ if(family!=='bernitz')extra.push(['progress','progress','Historical Kanner & Goldman ancestry'])
  const inExtra=extra.some(([m])=>m===mode)
  return '<nav class="tree-nav" aria-label="Family tree views">'+
   primary.map(([m,u,l])=>'<a href="#'+esc(u)+'"'+(m===mode?' aria-current="page"':'')+'>'+esc(l)+'</a>').join('')+
@@ -411,6 +480,8 @@ function subNav(group,active){
  return '<nav class="sub-nav" aria-label="Section views">'+items.map(([m,u,l])=>'<a href="#'+esc(u)+'"'+(m===cur?' aria-current="page"':'')+'>'+esc(l)+'</a>').join('')+'</nav>'
 }
 function tree(k=familyRoot){
+ k=(k&&P[k]&&inFamily(k))?k:(P[familyRoot]&&inFamily(familyRoot)?familyRoot:all[0]?.id)
+ if(!k||!P[k])return heading('Family profile','Profile unavailable')
  rememberPerson(k)
  const p=P[k],row=(keys,title)=>keys.length?'<div class="generation">'+small(title)+'<div class="nodes">'+keys.map(x=>node(x)).join('')+'</div></div>':''
  const rich=(typeof bioContextStrips==='function'?bioContextStrips(k):'')+(typeof bioPhotos==='function'?bioPhotos(p):'')+(typeof bioMediaAndArticles==='function'?bioMediaAndArticles(k):'')+(typeof bioBookExcerpts==='function'?bioBookExcerpts(p):'')
@@ -418,9 +489,13 @@ function tree(k=familyRoot){
  const vitals=[p.birth?'Born '+date(p.birth):'',p.death?'Died '+date(p.death):''].filter(Boolean).join(' · ')
  const facePic=portraits[k]&&media[portraits[k]+'.jpg']?'<div class="profile-head-pic">'+photo(portraits[k]+'.jpg')+'</div>':''
  const relBlock=(t&&t!==k&&P[t])?small('Connection to '+esc(P[t].name))+'<div id="path">'+route(k,t)+common(k,t)+'</div><p>'+href('relations/'+k+'/'+t,'Compare with someone else ↗','chip')+'</p>':''
- return treeNav('tree',k)+'<div class="row">'+heading('Family profile',p.name)+'<button class="btn" data-directory>'+icon('search')+'Switch person</button></div>'+personTools(k)+'<div class="tree"><div class="graph">'+row(p.parents,'Parents')+'<div class="nodes focus">'+node(k,'Selected person')+'</div>'+row(p.children,'Children')+row(p.spouses,'Spouses')+(p.siblings.length?'<div class="generation">'+small('Siblings')+'<div class="nodes">'+p.siblings.map(x=>node(x,p.parents.length==2&&P[x].parents.length==2&&P[x].parents.filter(a=>p.parents.includes(a)).length==1?'Half-sibling':'')).join('')+'</div></div>':'')+'</div><aside>'+facePic+(vitals?'<p class="vitals-line"><strong>'+esc(vitals)+'</strong>'+(p.sex?' · '+(p.sex==='F'?'Female':'Male'):'')+'</p>':'')+(p.note?'<p>'+esc(p.note)+'</p>':'')+candidateLinks(k)+relBlock+stories.map((story,i)=>list(story[4]).includes(k)?'<p>'+href('story/'+i,esc(story[0])+' '+icon('arrow'),'link')+'</p>':'').join('')+'<details class="profile-sources"><summary>Sources &amp; timeline ('+p.refs.length+')</summary>'+chips(p.refs)+'<button class="link" data-look="'+esc(p.name.split(' ')[0]+' '+p.name.split(' ').at(-1))+'">Search the books '+icon('search')+'</button>'+events.filter(e=>list(e[5]).includes(k)).map(e=>'<p>'+date(e[0])+' · '+e[4]+' '+source(e[6])+'</p>').join('')+'</details></aside></div>'+(rich?'<section class="tree-rich ds-prose" aria-label="Photographs, book passages and research">'+rich+'</section>':'')
+ return treeNav('tree',k)+'<div class="row">'+heading('Family profile',p.name)+'<button class="btn" data-directory>'+icon('search')+'Switch person</button></div>'+personTools(k)+'<div class="tree"><div class="graph">'+row(p.parents,'Parents')+'<div class="nodes focus">'+node(k,'Selected person')+'</div>'+row(p.children,'Children')+row(p.spouses,'Spouses')+(p.siblings.length?'<div class="generation">'+small('Siblings')+'<div class="nodes">'+p.siblings.map(x=>node(x,p.parents.length==2&&P[x].parents.length==2&&P[x].parents.filter(a=>p.parents.includes(a)).length==1?'Half-sibling':'')).join('')+'</div></div>':'')+'</div><aside>'+facePic+(vitals?'<p class="vitals-line"><strong>'+esc(vitals)+'</strong>'+(p.sex?' · '+(p.sex==='F'?'Female':'Male'):'')+'</p>':'')+(p.note?'<p>'+esc(p.note)+'</p>':'')+candidateLinks(k)+relBlock+stories.map((story,i)=>story&&list(story[4]).includes(k)?'<p>'+href('story/'+i,esc(story[0])+' '+icon('arrow'),'link')+'</p>':'').join('')+'<details class="profile-sources"><summary>Sources &amp; timeline ('+p.refs.length+')</summary>'+chips(p.refs)+'<button class="link" data-look="'+esc(p.name.split(' ')[0]+' '+p.name.split(' ').at(-1))+'">Search the books '+icon('search')+'</button>'+events.filter(e=>list(e[5]).includes(k)).map(e=>'<p>'+date(e[0])+' · '+e[4]+' '+source(e[6])+'</p>').join('')+'</details></aside></div>'+(rich?'<section class="tree-rich ds-prose" aria-label="Photographs, book passages and research">'+rich+'</section>':'')
 }
-const byBook=Object.fromEntries(Object.keys(books).map(c=>[c,pages.filter(p=>p.id[0]==c)]))
+let byBook={}
+function rebuildBookIndex(){
+ byBook=Object.fromEntries(Object.keys(books).map(c=>[c,pages.filter(p=>p.id[0]==c)]))
+}
+rebuildBookIndex()
 const pageText=p=>p.text||p.images.map(x=>ocr[x]).join(' ')
 const label=p=>p.src=='Additional media'?'Additional media':p.src.startsWith('Paragraph')?p.src:+p.id.slice(1)>=1000?p.src.split('/').at(-1):({B:'Section ',M:'Section ',G:'Leaf '}[p.id[0]]||'Page ')+Number(p.id.slice(1))
 const preview=p=>pageText(p).replace(/^The (Abelsohn and Chasan Family History|Blum and Goldschmidt Family History|History of Two Cohen Families)\s*\d*/,'').trim().slice(0,90)||'Illustration or divider'
@@ -432,7 +507,7 @@ function library(){
  return heading('Collection','Archive','Books, photographs, original documents, and research notebooks in one place.')+
   '<div class="gateways" style="margin-bottom:28px">'+
   [['photos','Photographs','Curated family album'],['gallery','Book scans','All images from the books'],['documents','Original documents','Side-by-side scans & transcripts'],['research','Research & notes','Notebooks & investigations']].map(([u,t,c])=>href(u,'<span>'+small(c)+'<strong>'+t+'</strong></span>'+icon('arrow'))).join('')+
-  '</div><div class="row"><h2>Charles Bernitz’s Books</h2><button class="btn" data-look="">'+icon('search')+'Search all books</button></div>'+
+  '</div><div class="row"><h2>Historical family Books</h2><button class="btn" data-look="">'+icon('search')+'Search all books</button></div>'+
   (mainBooks.length?'<div class="cards">'+mainBooks.map(bookCard).join('')+'</div>':'<p class="intro">Book manuscripts are included in the private family edition. Explore the public photographs, documents, and historical research notebooks above.</p>')+
   (altBooks.length?'<details style="margin-top:26px"><summary>Earlier &amp; alternate editions ('+altBooks.length+' files)</summary><div class="cards">'+altBooks.map(bookCard).join('')+'</div></details>':'')
 }
@@ -547,7 +622,7 @@ function addSavedCopies(container){
  }
 }
 function savedSource(file){
- const text=savedTexts[file]
+ const text=window.savedTexts[file]
  if(typeof text!=='string')return href('research','Browse research notes','btn')
  const url=Object.keys(localSources).find(u=>localSources[u]===file)
  const parts=text.split(/\r?\n\r?\n/)
@@ -580,18 +655,32 @@ function research(){
  const index=profiles.length?'<details class="research-people"><summary>Explore '+profiles.length+' linked profiles</summary><div class="chips">'+profiles.join(' ')+'</div></details>':''
  return heading('Research notebook','Findings & sources') +'<div class="chips"><a class="chip" href="research/Source-library.html">Offline source library ↗</a>'+href('ask','Ask the archive','chip')+href('research/Investigation-log','Research log','chip')+'</div>'+contents+index+(key==='Research-roadmap'?westParkComparison():'')+notebook()+'<details><summary>Featured stories and downloads</summary><div class="actions">'+href('story/13',stories[13][0],'btn')+href('story/14',stories[14][0],'btn')+href('story/10',stories[10][0],'btn')+href('story/8','Rosel at Merwedeplein','btn')+'<a class="btn" download href="research/Image-review.csv" >Image reviews ↓</a><a class="btn" download href="research/Tree.json">Tree data (JSON)</a><a class="btn" download href="private/archive.json">Book text (JSON)</a><a class="btn" download href="private/transcripts.json">OCR text (JSON)</a><a class="btn" download href="research/Tree.csv">Download tree · CSV ↓</a><a class="btn" download href="private/dates.csv">Year mentions ↓</a><a class="btn" download href="private/phrases.csv">Name candidates ↓</a></div></details><article class="notes"><p>'+all.length+' profiles · Local family copy. Candidate phrases and year mentions are unverified extracts including duplicates and OCR errors.</p>'+(Object.hasOwn(report,key)?[report[key]]:Object.values(report).reverse()).map(s=>s.split(/\r?\n/).map(l=>l.startsWith('[Scan of ') && l.includes('../private/evidence/source-')?'<figure style="margin:1rem 0"><a href="'+esc(l.split('](../')[1].slice(0,-1))+'" target="_blank" rel="noreferrer"><img style="width:100%;height:auto" src="'+esc(l.split('](../')[1].slice(0,-1))+'" alt="'+esc(l.slice(1,l.indexOf(']')))+'"></a><figcaption>'+md(l)+'</figcaption></figure>':l.startsWith('#')?'<h2>'+md(l.replace(/^#+ /,''))+'</h2>':l.startsWith('|---')?'':l?'<p>'+md(l)+'</p>':'').join('')).join('')+'</article>'
 }
-let section,key,dir=false
+let section,key,routeQuery='',dir=false,renderSeq=0
 window.combinedArchive=true
 window.combinedPhoto=photo
 function render(){
- search.close();viewer.close()
- ;[section,key]=location.hash.slice(1).split('/')
+ search.close();viewer.close();window.closePhotoSwipe?.();window.closePdfViewer?.();window.closeDocViewer?.()
+ const rawHash=location.hash.slice(1),qPos=rawHash.indexOf('?'),hashPath=qPos>=0?rawHash.slice(0,qPos):rawHash
+ routeQuery=qPos>=0?rawHash.slice(qPos+1):'';window.routeQuery=routeQuery
+ ;[section,key]=hashPath.split('/')
  section=section||'home'
  try{key=key?decodeURIComponent(key):undefined}catch{key=undefined}
- if(family!=='both'&&key&&P[key]&&!inFamily(key)&&['bio','book','tree','whole','universe','relations','ancestors','descendants','desk'].includes(section)){
+ if(family!=='both'&&key&&P[key]&&!inFamily(key)&&['bio','book','tree','whole','universe','fan','relations','ancestors','descendants','desk'].includes(section)){
   location.replace(familyURL('both',location.hash));return
  }
- const tab=({home:'home',whole:'tree',universe:'tree',progress:'tree',bio:'tree',people:'tree',ancestors:'tree',descendants:'tree',journeys:'atlas',year:'timeline',stats:'timeline',records:'timeline',photos:'library',contribute:'discover',book:'discover',ask:'discover',quiz:'discover',cases:'research',desk:'research',questions:'research',source:'research',documents:'library',story:'stories',read:'library',gallery:'library'})[section]||section
+ const needed=routeChunks(section,key).filter(c=>!loadedChunks.has(c))
+ if(needed.length){
+  const seq=++renderSeq
+  main.innerHTML='<section class="wrap block"><p class="hint" role="status">Loading archive records…</p></section>'
+  window.ensureChunks(needed).then(()=>{if(seq===renderSeq)render()}).catch(()=>{
+   if(seq!==renderSeq)return
+   main.innerHTML='<section class="wrap block"><p class="hint" role="alert">Could not load the archive records for this view. Check your connection or sign in again, then retry.</p><div class="actions"><button type="button" class="btn" id="retryChunk">Retry</button>'+href('home','Return home','chip')+'</div></section>'
+   const r=$('#retryChunk');if(r)r.onclick=()=>render()
+  })
+  return
+ }
+ renderSeq++
+ const tab=({home:'home',whole:'tree',universe:'tree',fan:'tree',progress:'tree',bio:'tree',people:'tree',ancestors:'tree',descendants:'tree',journeys:'atlas',year:'timeline',stats:'timeline',records:'timeline',photos:'library',contribute:'discover',book:'discover',ask:'discover',quiz:'discover',cases:'research',desk:'research',questions:'research',source:'research',documents:'library',story:'stories',read:'library',gallery:'library'})[section]||section
  const inMore=moreTabs.some(([k])=>k===tab)
  $('nav').innerHTML=Object.entries(tabs).map(([k,v])=>href(k,v,k==tab?'selected':'')).join('')+
   '<details class="nav-more'+(inMore?' selected':'')+'"><summary>More ▾</summary><div class="nav-drop">'+
@@ -599,7 +688,7 @@ function render(){
  document.title=(tabs[tab]||moreTabs.find(([k])=>k===tab)?.[1]||'Home')+' · Bernitz Family Archive'
  if(section=='home')home()
  else {
-  const views={progress:()=>treeNav('progress','lee')+progress().replaceAll('href="evidence/','href="cainer/evidence/').replaceAll('href="#research"','href="#research/Cainer'),source:()=>subNav('research','source')+savedSource(key),desk:()=>subNav('research','desk')+researchDesk(key),questions:()=>subNav('research','questions')+window.questionIndex(),discover,whole:()=>wholeTree(key),universe:()=>familyUniverse(key),year:()=>subNav('timeline','year')+familyYear(key),journeys:()=>subNav('atlas','journeys')+familyJourneys(),stats:()=>subNav('timeline','stats')+familyStats(),photos:()=>familyPhotos(key),contribute:()=>familyContribute(key),bio:()=>treeNav('tree',key||getVisitor())+biography(key||getVisitor()),book:()=>familyBook(key||getVisitor()),ask:()=>askArchive(key),quiz:familyQuiz,cases:()=>subNav('research','cases')+detective(key),relations:()=>showRelations(key,location.hash.split('/')[2]),people:()=>treeNav('people',familyRoot)+directoryView(key),records:()=>subNav('timeline','records')+chronology('',key),ancestors:()=>pedigree(key,section),descendants:()=>pedigree(key,section),stories:()=>storyGallery(),story:()=>storyReader(+key),memorial:()=>window.holocaustMemorial(),documents:()=>subNav('research','documents')+window.documentViewer(key),library,read:()=>readingUpdate(key)+reader(key),gallery:()=>gallery(key),research:()=>subNav('research','research')+research(),tree:()=>tree(key),timeline:()=>subNav('timeline','timeline')+chronology(key),atlas:()=>subNav('atlas','atlas')+familyAtlas(key)}
+  const views={progress:()=>treeNav('progress','lee')+progress().replaceAll('href="evidence/','href="cainer/evidence/').replaceAll('href="#research"','href="#research/Cainer'),source:()=>subNav('research','source')+savedSource(key),desk:()=>subNav('research','desk')+researchDesk(key),questions:()=>subNav('research','questions')+window.questionIndex(),discover,whole:()=>wholeTree(key),universe:()=>familyUniverse(key),fan:()=>window.ancestorFan(key),year:()=>subNav('timeline','year')+familyYear(key),journeys:()=>subNav('atlas','journeys')+familyJourneys(),stats:()=>subNav('timeline','stats')+familyStats(),photos:()=>familyPhotos(key),contribute:()=>familyContribute(key),bio:()=>treeNav('tree',key||getVisitor())+biography(key||getVisitor()),book:()=>familyBook(key||getVisitor()),ask:()=>askArchive(key),quiz:familyQuiz,cases:()=>subNav('research','cases')+detective(key),relations:()=>showRelations(key,location.hash.split('/')[2]),people:()=>treeNav('people',familyRoot)+directoryView(key),records:()=>subNav('timeline','records')+chronology('',key),ancestors:()=>pedigree(key,section),descendants:()=>pedigree(key,section),stories:()=>storyGallery(),story:()=>storyReader(+key),memorial:()=>window.holocaustMemorial(),documents:()=>subNav('research','documents')+window.documentViewer(key),library,read:()=>readingUpdate(key)+reader(key),gallery:()=>gallery(key),research:()=>subNav('research','research')+research(),tree:()=>tree(key),timeline:()=>subNav('timeline','timeline')+chronology(key),atlas:()=>subNav('atlas','atlas')+familyAtlas(key)}
   try{main.innerHTML='<section class="wrap block">'+views[section]()+'</section>'}catch(err){console.error(err); main.innerHTML=href('home','Return to the archive','btn')}
  }
  decorateView();familyNavigation()
@@ -617,12 +706,12 @@ function results(){
   $('#results').innerHTML='<p class="hint" style="margin:6px 0 10px">Choose who to start from. Relationships across the archive will be shown relative to this person.</p>'+cur+small(hits.length+' people')+'<div class="hits">'+hits.slice(0,q?hits.length:12).map(pickBtn).join('')+'</div>'
   return
  }
- $('#results').innerHTML=searchExtras(words)+small(hits.length+' relatives')+'<div class="hits">'+hits.slice(0,q||dir?hits.length:8).map(p=>node(p.id)).join('')+'</div>'+(!dir&&q?small(matches.length+' book & document matches')+matches.map(p=>{
+ $('#results').innerHTML=searchExtras(words)+small(hits.length+' relatives')+'<div class="hits">'+hits.slice(0,q||dir?hits.length:8).map(p=>node(p.id)).join('')+'</div>'+(!dir&&q?small(matches.length+' book & document matches'+(!loadedChunks.has('books')?' · loading books…':''))+matches.map(p=>{
  let t=p.text+' '+p.images.map(i=>(reviews[i]||'')+' '+(ocr[i]||'')).join(' '),idx=t.toLowerCase().indexOf(words[0])
  return href('read/'+p.id,'<b>'+books[p.id[0]]+' · '+label(p)+'</b><br>'+esc(idx<0?preview(p):t.slice(Math.max(0,idx-40),idx+100)),'result')
  }).join(''):'')
 }
-function find(s='',directory=false){dir=directory;query.value=s;query.placeholder=dir==='visitor'?'Choose a starting person…':dir?'Switch to another person…':'Search names, places or passages…';results();search.showModal();query.focus()}
+function find(s='',directory=false){dir=directory;query.value=s;query.placeholder=dir==='visitor'?'Choose a starting person…':dir?'Switch to another person…':'Search names, places or passages…';results();search.showModal();query.focus();if(!dir){const missing=['books','ocr','research'].filter(c=>!loadedChunks.has(c));if(missing.length)window.ensureChunks(missing).then(()=>{if(search.open)results()}).catch(()=>{})}}
 $('#find').onclick=()=>find()
 query.oninput=results
 document.addEventListener('click',e=>{
@@ -631,15 +720,11 @@ document.addEventListener('click',e=>{
  if(e.target==search||e.target==viewer)e.target.close()
  if(!b)return
  let d=b.dataset
- if(b.tagName=='A'){search.close();viewer.close();document.querySelectorAll('details.nav-more[open],details.sub-more[open],details.more-tools[open]').forEach(el=>el.open=false)}
+ if(b.tagName=='A'){const rawHref=b.getAttribute('href')||'';if(!b.hasAttribute('download')&&!b.hasAttribute('data-pdf-raw')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&e.button===0&&/\.pdf(?:$|[?#])/i.test(rawHref)&&!/^https?:/i.test(rawHref)&&window.openPdfViewer){e.preventDefault();window.openPdfViewer(rawHref,b.textContent.trim()||b.getAttribute('aria-label')||'Document');return}search.close();viewer.close();document.querySelectorAll('details.nav-more[open],details.sub-more[open],details.more-tools[open]').forEach(el=>el.open=false)}
  if('close' in d)b.closest('dialog').close()
  if(d.photo){
- const ev=d.photo.startsWith('ev:'),src=ev?evidencePath(d.photo):'private/images/'+d.photo,alt=ev?d.photo.slice(3).replace(/\.[^.]+$/,'').replaceAll('-',' '):media[d.photo][0]
- viewer.innerHTML='<div class="row"><a download href="'+src+'">Download image ↓</a><button data-close aria-label="Close image">×</button></div><div class="zoom"><img alt="'+esc(alt)+'" src="'+src+'"></div>'
- const tags={C18:'rg tyler herman shaks mabel louisa kate',G57:'rosel',G19:'rosel',A48:'idel frida',B77:'herman kate mo mickey ernie frida alf nev',C55:'herman kate',A26:'pearl mo',G33:'paul grete jakob jettchen',A15:'pearl',A28:'chaim',C15:'maurice',C46:'solomon',C8:'rachel'}
- const tag=tags[d.photo.split('.')[0]]
- if(tag)viewer.insertAdjacentHTML('beforeend',persons(list(tag)))
- viewer.showModal()
+  if(window.openPhotoSwipe){window.openPhotoSwipe(d.photo,b).then(ok=>{if(!ok&&window.openPhotoFallback)window.openPhotoFallback(d.photo)})}
+  else if(window.openPhotoFallback){window.openPhotoFallback(d.photo)}
  }
  if(d.step){slide=(slide+Number(d.step)+slides.length)%slides.length;showSlide()}
  if('directory'in d)find('',true)

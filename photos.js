@@ -51,9 +51,12 @@ const familyAlbum = (() => {
  ['B69','The group outside a building','','','','','',true],
  ['A40','A couple in the Abelsohn and Chasan album','','','','','',true]
  ]
- let records,selected=[],filters={q:'',place:'',year:'',branch:'',who:''}
+ let records,recordsPagesLen=-1,selected=[],filters={q:'',place:'',year:'',branch:'',who:''}
+ window.invalidateAlbumCache=()=>{records=undefined;recordsPagesLen=-1}
  function data(){
-  return records??=photos.map(([id,title,date='',place='',names='',street='',pair='',unknown=false])=>{
+  if(records&&recordsPagesLen===pages.length)return records
+  recordsPagesLen=pages.length
+  return records=photos.map(([id,title,date='',place='',names='',street='',pair='',unknown=false])=>{
    const img=id+'.jpg', people=list(names).filter(k=>P[k]),sourcePages=pages.filter(p=>p.images.includes(img))
    const year=date.match(/\d{4}/)?.[0]
    const decade=date==='Late 1800s'?'Late 1800s':year?year.slice(0,3)+'0s':'Undated'
@@ -166,10 +169,27 @@ const privateMemories=(()=>{
   })
  }
  const context=k=>family==='cainer'&&cainerPhotos.get(k)?href('photos/'+k,esc(cainerPhotos.get(k).title),'chip'):familyAlbum.get(k)?href('photos/'+k,esc(familyAlbum.get(k).title),'chip'):Object.hasOwn(P,k)?person(k):'Family archive'
+ async function checkInbox(root){
+  if(location.protocol==='file:'||ARCHIVE.isPublic)return
+  const form=root.querySelector('form[data-memory]')
+  if(!form)return
+  try{
+   const r=await fetch('/api/contribute',{credentials:'same-origin'})
+   if(!r.ok||!form.isConnected)return
+   const j=await r.json()
+   if(j.inboxReady){
+    form.dataset.inboxReady='1'
+    const sendBtn=form.querySelector('[data-send-inbox]')
+    const intro=root.querySelector('.fp-inbox-note')
+    if(sendBtn)sendBtn.hidden=false
+    if(intro)intro.textContent='Choose “Save privately” to keep an entry only on this device, or “Send to Kevin’s inbox” to submit it for archive review (plus keep a local copy here). Notes never alter the published tree until reviewed.'
+   }
+  }catch{}
+ }
  async function refresh(root){
   const entries=await store('getAll')
   root.querySelector('[data-export]').disabled=!entries.length
-  root.querySelector('.fp-list').innerHTML=entries.reverse().map(item=>'<article>'+small(esc(item.kind+(item.author?' · '+item.author:'')+' · '+item.created.slice(0,10)))+
+  root.querySelector('.fp-list').innerHTML=entries.reverse().map(item=>'<article>'+small(esc(item.kind+(item.author?' · '+item.author:'')+' · '+item.created.slice(0,10)+(item.issueNumber?' · Sent to inbox (#'+item.issueNumber+')':'')))+
    context(item.key)+(item.picture?'<img alt="Private attachment" src="'+esc(item.picture)+'">':'')+
    '<p>'+esc(item.text)+'</p><button class="chip" type="button" data-remove-memory="'+item.id+'">Delete entry</button></article>').join('')||'<p>No entries in this browser yet.</p>'
  }
@@ -177,16 +197,19 @@ const privateMemories=(()=>{
  function show(key=''){
   setTimeout(()=>{
    const root=$('.fp-private')
-   if(root)refresh(root).catch(()=>message(root,'Local storage is unavailable. Open the archive in a browser with storage enabled.'))
+   if(root){
+    refresh(root).catch(()=>message(root,'Local storage is unavailable. Open the archive in a browser with storage enabled.'))
+    checkInbox(root)
+   }
   },0)
   return '<div class="fp fp-private">'+href('photos','← Family album','link')+'<h1>Family contributions</h1><div class="fp-edit">'+
-   '<form data-memory="'+esc(key)+'">'+small('About')+context(key)+
-   '<p>Entries stay in this browser on this device. They do not change the family tree. Export a private copy before clearing browser data.</p>'+
-   '<label>Your name (optional, for attribution)<input name="author" placeholder="e.g. Cousin Sarah"></label>'+
+   '<form data-memory="'+esc(key)+'" data-inbox-ready="0">'+small('About')+context(key)+
+   '<p class="fp-inbox-note">Entries stay in this browser on this device. They do not change the family tree. Export a private copy before clearing browser data.</p>'+
+   '<label>Your name (optional, for attribution)<input name="author" maxlength="120" placeholder="e.g. Cousin Sarah"></label>'+
    '<label>Type<select name="kind"><option>Memory</option><option>Correction</option><option>Identification</option><option>Photograph</option></select></label>'+
-   '<label>Note or caption<textarea name="note" placeholder="Who is pictured? Where did this happen? Include sources for corrections." required rows="6"></textarea></label>'+
+   '<label>Note or caption (up to 6,000 characters)<textarea name="note" maxlength="6000" placeholder="Who is pictured? Where did this happen? Include sources for corrections." required rows="6"></textarea></label>'+
    '<label>Optional photograph · JPEG, PNG or WebP, up to 10 MB<input type="file" accept="image/jpeg,image/png,image/webp" name="attachment"></label>'+
-   '<button class="btn">Save privately</button><p role="status"></p></form><div><h2>Saved here</h2><p>Exports include original images and any embedded metadata. Keep the file private.</p>'+
+   '<div class="actions"><button type="submit" class="btn" value="local">Save privately</button><button type="submit" class="chip" data-send-inbox value="inbox" hidden>Send to Kevin’s inbox</button></div><p role="status"></p></form><div><h2>Saved here</h2><p>Exports include original images and any embedded metadata. Keep the file private.</p>'+
    '<button class="chip" data-export disabled>Export all entries · JSON ↓</button><div class="fp-list"></div></div></div></div>'
  }
  document.addEventListener('submit',async e=>{
@@ -194,10 +217,12 @@ const privateMemories=(()=>{
   if(!f.matches('form[data-memory]'))return
   e.preventDefault()
   const root=f.closest('.fp-private'),file=f.elements.attachment.files[0],text=f.elements.note.value.trim()
+  const mode=e.submitter?.value==='inbox'?'inbox':'local'
   if(!text)return message(root,'Please add a note or caption.')
+  if(text.length>6000)return message(root,'Please keep notes under 6,000 characters (currently '+text.length+').')
   if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>10000000))return message(root,'Choose a JPEG, PNG or WebP file up to 10 MB.')
-  const submit=f.querySelector('button')
-  submit.disabled=true
+  const buttons=[...f.querySelectorAll('button[type="submit"]')]
+  buttons.forEach(b=>b.disabled=true)
   try{
    const entry={text,key:f.dataset.memory,kind:f.elements.kind.value,author:(f.elements.author?.value||'').trim(),created:new Date().toISOString()}
    if(file){
@@ -206,11 +231,50 @@ const privateMemories=(()=>{
     const im=new Image();im.src=entry.picture;await im.decode()
     entry.filename=file.name
    }
-   await store('add',entry)
-   f.reset();message(root,'Saved in this browser.')
-   await refresh(root)
-  }catch{message(root,'Could not save. Check your image and browser storage.')}
-  finally{submit.disabled=false}
+   let remoteStatus=''
+   if(mode==='inbox'&&f.dataset.inboxReady==='1'&&location.protocol!=='file:'&&!ARCHIVE.isPublic){
+    try{
+     const res=await fetch('/api/contribute',{
+      method:'POST',
+      credentials:'same-origin',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+       key:entry.key,
+       personName:Object.hasOwn(P,entry.key)?P[entry.key].name:'',
+       kind:entry.kind,
+       author:entry.author,
+       text:entry.text,
+       hasAttachment:Boolean(file),
+       filename:entry.filename||''
+      })
+     })
+     const j=await res.json().catch(()=>({}))
+     if(res.ok&&j.delivered==='github'){
+      entry.issueNumber=j.issueNumber
+      remoteStatus='Sent to Kevin’s review inbox (#'+j.issueNumber+').'+(file?' Attached photos remain on your device — please send Kevin the image separately.':'')
+     }else{
+      remoteStatus='Could not deliver to inbox ('+(j.error||'HTTP '+res.status)+').'
+     }
+    }catch{
+     remoteStatus='Could not reach the archive inbox right now.'
+    }
+   }
+   let localOk=false
+   try{
+    await store('add',entry)
+    localOk=true
+   }catch{}
+   if(entry.issueNumber&&localOk){
+    f.reset();message(root,remoteStatus+' Also saved a copy in this browser.');await refresh(root)
+   }else if(entry.issueNumber&&!localOk){
+    f.reset();message(root,remoteStatus+' Local browser backup was unavailable (do not re-submit).')
+   }else if(localOk){
+    f.reset();message(root,remoteStatus?remoteStatus+' Saved privately in this browser instead.':'Saved privately in this browser.');await refresh(root)
+   }else{
+    message(root,remoteStatus||'Could not save. Check your image and browser storage.')
+   }
+  }catch{message(root,'Could not process attachment. Check your image and try again.')}
+  finally{buttons.forEach(b=>b.disabled=false)}
  })
  document.addEventListener('click',async e=>{
   const btn=e.target.closest('.fp-private button[type="button"],.fp-private [data-export]')

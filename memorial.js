@@ -254,7 +254,7 @@ window.holocaustMemorial=(()=>{
    <div class="mem-empty" hidden>No entries match that filter. Try clearing the search or choosing “All”.</div>
 
    <div class="mem-footer-note">
-    <p><strong>Scope and evidence:</strong> This wall commemorates documented victims and deported relatives whose fate is recorded in civil registers, Arolsen Archives cards, Terezín death notices, Joods Monument, Stolpersteine biographies, and Charles Bernitz’s family books. Relatives who survived deportation—such as ${href('bio/fgRL','Ruth Spier Lion')}, who returned from Riga—are intentionally kept separate.</p>
+    <p><strong>Scope and evidence:</strong> This wall commemorates documented victims and deported relatives whose fate is recorded in civil registers, Arolsen Archives cards, Terezín death notices, Joods Monument, Stolpersteine biographies, and Historical family family books. Relatives who survived deportation—such as ${href('bio/fgRL','Ruth Spier Lion')}, who returned from Riga—are intentionally kept separate.</p>
     <p>Where an exact date of murder is unrecorded, the date of deportation or transport is stated explicitly. Research into additional relatives—including the Latvian communities of Aizpute and Liepāja and the remaining names on Charles’s Breda memorial list—remains ongoing.</p>
    </div>
   </div>`

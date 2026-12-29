@@ -1,4 +1,4 @@
-﻿*{box-sizing:border-box}
+﻿*{box-sizing:border-box}[hidden]{display:none!important}
 :root{--paper:#faf8f1;--green:#183d31;--deep:#112f27;--gold:#e4bf7f;--muted:#655f52;--line:#ddd9ca;--serif:Georgia,'Times New Roman',serif}
 body{margin:0;color:#1d342a;background:var(--paper);font:16px/1.55 'Segoe UI',Arial,sans-serif}
 button,a,input,select{font:inherit;color:inherit}
