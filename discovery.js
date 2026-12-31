@@ -462,7 +462,11 @@ function bioPhotos(p){
   julb:['B49.jpg','B48.jpg','B105.jpg'],
   hettie:['B50.jpg','B48.jpg'],
   ernie:[['ev:Witbank-HOD-1975-Jubilee.jpg','Witbank H.O.D. Golden Jubilee (March 1975) · E. Bernitz listed 4th from left in back row']],
-  we1:[['ev:Boyertown-Bank-Charter-2137.jpg','Specimen banknote · National Bank of Boyertown (Charter 2137) — Jacob W. Wallach was President 1897–1904 (proposed match pending estate file)']],
+  we1:[
+   ['ev:Boyertown-Bank-Charter-2137.jpg','Specimen banknote · National Bank of Boyertown (Charter 2137) — Jacob W. Wallach was President 1897–1904 (proposed match)'],
+   ['ev:Boyertown-1910-Census-Wallach.jpg','1910 U.S. Census · Boyertown ED 9, Sheet 22A (Union House Hotel) — Jacob Wallach (72), Hattie (70, 10 born / 2 living), Rachael & Edith Rosenberg'],
+   ['ev:Boyertown-1920-Census-Wallach.jpg','1920 U.S. Census · Boyertown ED 12, Sheet 32B (North Reading Ave Hotel) — Jacob Wallach (81, widowed, born Germany, imm. 1850, nat. 1858)']
+  ],
   gavNic:[['ev:Nicky-Gavron.jpg','Nicky Gavron (1941–2024), first Deputy Mayor of London · Public domain (Wikimedia Commons, Allen Simon)']],
   gavSar:[['ev:Sarah-Gavron.jpg','[living relative] (centre), BAFTA-winning film director · CC BY 2.0 (Wikimedia Commons, photographer695)']],
   gavRaf:[['ev:Rafi-Gavron.jpg','Rafi Gavron in 2016 · CC BY 3.0 (Wikimedia Commons, thepaparazzigamer)']],
@@ -557,7 +561,9 @@ function bioMediaAndArticles(id){
   ],
   we1:[
    ['SPMC U.S. National Bank Lookup — Charter 2137 (Boyertown, PA)','private/evidence/source-1534ed5523df42359747298b.txt','Records Jacob W. Wallach as President of The National Bank of Boyertown (1897–1904; proposed match).','https://banklookup.spmc.org/bank/2137'],
-   ['Boyertown Democrat (5 August 1922) — Funeral & $100,000+ Estate','private/evidence/source-d16836a08d8b59bb36accdd1.txt','Names wife Hettie and executors Rachel Rosenberg & Moses M. Deegan (proposed match pending estate file).','https://pagenweb.org/~berks/oldberkssite/obits/ObitsWa-Wel.html']
+   ['Boyertown Democrat (5 August 1922) — Funeral & $100,000+ Estate','private/evidence/source-d16836a08d8b59bb36accdd1.txt','Names wife Hettie, Easton family vault, Berith Sholom bequest, and executors Rachel Rosenberg & Moses M. Deegan (proposed match).','https://pagenweb.org/~berks/oldberkssite/obits/ObitsWa-Wel.html'],
+   ['1910 U.S. Census Scan — Boyertown ED 9, Sheet 22A (Union House Hotel)','private/evidence/Boyertown-1910-Census-Wallach.jpg','Jacob Wallach (72) & Hattie (70, 10 children born / 2 living) with widowed daughter Rachael Rosenberg (44) and Edith (22).','https://archive.org/details/13thcensus1910po1312unit/page/n979/mode/1up'],
+   ['1920 U.S. Census Scan — Boyertown ED 12, Sheet 32B (North Reading Ave Hotel)','private/evidence/Boyertown-1920-Census-Wallach.jpg','Jacob Wallach (81, widowed, born Germany, reported imm. 1850, nat. 1858) — both 1910 & 1920 ages match 20 March 1838 exactly.','https://archive.org/details/14thcensusofpopu1535unit/page/n349/mode/1up']
   ],
   sonMax:[
    ['Max Sonnenberg — Biographical Extract (Woolworths SA, MP & Smuts Trust)','private/evidence/source-b8d0d02fa68557fb29494de4.txt','Covers Kaiserslautern origins, Vryburg mayoralty, Parliament, Woolworths South Africa (1931), 1930s German-Jewish refugee advocacy, and The Way I Saw It (1957).','https://en.wikipedia.org/wiki/Max_Sonnenberg']
